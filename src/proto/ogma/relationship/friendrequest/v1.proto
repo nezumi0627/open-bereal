@@ -1,0 +1,60 @@
+syntax = "proto3";
+
+package relationship.friendrequest.v1;
+
+
+option java_package = "com.bereal.ogma.relationship.friendrequest.v1";
+import "common/core/v1.proto";
+import "google/protobuf/timestamp.proto";
+import "relationship/graph/v1.proto";
+
+enum FriendRequestSource {
+  FRIEND_REQUEST_SOURCE_UNSPECIFIED = 0;
+  FRIEND_REQUEST_SOURCE_SUGGESTION = 1;
+  FRIEND_REQUEST_SOURCE_SEARCH = 2;
+  FRIEND_REQUEST_SOURCE_PROFILE = 3;
+  FRIEND_REQUEST_SOURCE_CONTACT = 4;
+  FRIEND_REQUEST_SOURCE_FRIENDSOFFRIENDSFEED = 5;
+  FRIEND_REQUEST_SOURCE_MESSAGING = 6;
+  FRIEND_REQUEST_SOURCE_TAGS = 7;
+  FRIEND_REQUEST_SOURCE_CONTACTINVITE = 8;
+}
+
+enum RelationshipStatus {
+  RELATIONSHIP_STATUS_UNSPECIFIED = 0;
+  RELATIONSHIP_STATUS_PENDING = 1;
+  RELATIONSHIP_STATUS_ACCEPTED = 2;
+  RELATIONSHIP_STATUS_REJECTED = 3;
+  RELATIONSHIP_STATUS_CANCELED = 4;
+  RELATIONSHIP_STATUS_SENT = 5;
+}
+
+message CreateFriendRequestResponse {
+  FriendRequest friend_request = 1;
+}
+
+message FriendRequest {
+  string id = 1;
+  RelationshipStatus status = 2;
+  uint64 mutual_friends = 3;
+  google.protobuf.Timestamp updated_at = 7;
+}
+
+message GetEdgesRequest {
+  repeated .relationship.graph.v1.Edge edges = 1;
+}
+
+message GetEdgesResponse {
+  repeated .relationship.graph.v1.GraphEdge edges = 1;
+}
+
+message CreateFriendRequestRequest {
+  .common.core.v1.UserId source_user_id = 1;
+  .common.core.v1.UserId target_user_id = 2;
+  FriendRequestSource source = 3;
+}
+
+service FriendRequestService {
+  rpc CreateFriendRequest(CreateFriendRequestRequest) returns (CreateFriendRequestResponse);
+  rpc GetEdges(GetEdgesRequest) returns (GetEdgesResponse);
+}

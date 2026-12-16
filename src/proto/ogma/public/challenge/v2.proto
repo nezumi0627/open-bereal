@@ -1,0 +1,66 @@
+syntax = "proto3";
+
+package public.challenge.v2;
+
+
+option java_package = "com.bereal.ogma.public_.challenge.v2";
+import "public/models/v2.proto";
+
+enum GetChallengeFeedRequest_Source {
+  SOURCE_UNSPECIFIED = 0;
+  SOURCE_ALL = 1;
+  SOURCE_TOP = 2;
+  SOURCE_LATEST = 3;
+  SOURCE_TRENDING = 4;
+}
+
+message GetActiveChallengesRequest {}  // empty message
+
+message GetActiveChallengesResponse {
+  repeated .public.models.v2.Challenge challenges = 1;
+}
+
+message ListMyPostsRequest {
+  string challenge_id = 1;
+}
+
+message ListMyPostsResponse {
+  repeated string post_ids = 1;
+}
+
+message TrackFeedInteractionRequest {
+  .public.models.v2.FeedInteraction interaction = 1;
+  string feed_name = 2;
+}
+
+message TrackFeedInteractionResponse {}  // empty message
+
+message CreateChallengePostRequest {
+  string challenge_id = 1;
+  string post_id = 2;
+}
+
+message CreateChallengePostResponse {
+  .public.models.v2.ChallengePost challenge_post = 1;
+}
+
+message GetChallengeFeedRequest {
+  .public.models.v2.FeedV2Params params = 1;
+  string challenge_id = 2;
+  GetChallengeFeedRequest_Source source = 3;
+}
+
+message GetChallengeFeedResponse {
+  .public.models.v2.FeedV2 feed = 1;
+}
+
+service ChallengeFeedService {
+  rpc CreateChallengePost(CreateChallengePostRequest) returns (CreateChallengePostResponse);
+  rpc GetChallengeFeed(GetChallengeFeedRequest) returns (GetChallengeFeedResponse);
+  rpc ListMyPosts(ListMyPostsRequest) returns (ListMyPostsResponse);
+  rpc TrackFeedInteraction(TrackFeedInteractionRequest) returns (TrackFeedInteractionResponse);
+}
+
+service ChallengeService {
+  rpc GetActiveChallenges(GetActiveChallengesRequest) returns (GetActiveChallengesResponse);
+}

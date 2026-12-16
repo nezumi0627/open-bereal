@@ -1,0 +1,85 @@
+syntax = "proto3";
+
+package public.oa_analytics.v2;
+
+
+option java_package = "com.bereal.ogma.public_.oa_analytics.v2";
+
+enum TimeFrame {
+  TIME_FRAME_UNSPECIFIED = 0;
+  TIME_FRAME_7_DAYS = 1;
+  TIME_FRAME_30_DAYS = 2;
+  TIME_FRAME_60_DAYS = 3;
+  TIME_FRAME_365_DAYS = 4;
+}
+
+message AgeRangeStat {
+  string range_label = 1;
+  optional double percentage = 2;
+}
+
+message AudienceStats {
+  optional double male_percentage = 1;
+  optional double female_percentage = 2;
+  repeated AgeRangeStat age_distribution = 3;
+}
+
+message CountryStat {
+  string country_name = 1;
+  optional double percentage = 2;
+}
+
+message EngagementRateDelta {
+  optional double current_value = 1;
+  optional double delta_percentage = 2;
+}
+
+message GetOAAnalyticsRequest {
+  TimeFrame time_frame = 1;
+}
+
+message GetOAAnalyticsResponse {
+  AnalyticsSummary analytics_summary = 1;
+  AnalyticsInteractions analytics_interactions = 2;
+  AudienceStats audience = 3;
+  repeated CountryStat top_countries = 4;
+  OnTimePostsStats on_time_posts = 5;
+}
+
+message GetOAPostViewsRequest {
+  string post_id = 1;
+}
+
+message GetOAPostViewsResponse {
+  int64 views_count = 1;
+}
+
+message MetricDelta {
+  optional int64 current_value = 1;
+  optional int64 delta_value = 2;
+  optional double delta_percentage = 3;
+}
+
+message OnTimePostsStats {
+  optional double on_time_percentage = 1;
+  optional double late_percentage = 2;
+}
+
+message AnalyticsInteractions {
+  optional int64 realmojis = 1;
+  optional double realmojis_delta_percentage = 2;
+  optional int64 comments = 3;
+  optional double comments_delta_percentage = 4;
+}
+
+message AnalyticsSummary {
+  MetricDelta followers = 1;
+  MetricDelta views = 2;
+  MetricDelta users_reached = 3;
+  EngagementRateDelta engagement_rate = 4;
+}
+
+service OAAnalyticsService {
+  rpc GetOAAnalytics(GetOAAnalyticsRequest) returns (GetOAAnalyticsResponse);
+  rpc GetOAPostViews(GetOAPostViewsRequest) returns (GetOAPostViewsResponse);
+}

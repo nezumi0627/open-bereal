@@ -1,0 +1,95 @@
+syntax = "proto3";
+
+package public.ad.v2;
+
+
+option java_package = "com.bereal.ogma.public_.ad.v2";
+import "google/protobuf/timestamp.proto";
+import "public/models/v2.proto";
+
+message BidBaseInfo {
+  string sdk_version = 1;
+  optional string ifa = 2;
+  optional string ifv = 3;
+  optional string consent = 4;
+  int64 test = 5;
+  .public.models.v2.GeoOverride geo_override = 6;
+  string bid_token = 7;
+}
+
+message BidSpotlightRequest {
+  BidBaseInfo bid_base_info = 1;
+}
+
+message BidSpotlightResponse {
+  repeated .public.models.v2.TrackingItem ad = 1;
+}
+
+message FTOCampaign {
+  string id = 1;
+  google.protobuf.Timestamp start_date = 2;
+  google.protobuf.Timestamp end_date = 3;
+}
+
+message GetAbnormalCreativesRequest {
+  string country_code = 1;
+  string cursor = 2;
+}
+
+message GetAbnormalCreativesResponse {
+  repeated string creative_ids = 1;
+  string next_cursor = 2;
+}
+
+message GetMatchedFTOCampaignsRequest {
+  string consent = 1;
+  .public.models.v2.GeoOverride geo_override = 2;
+}
+
+message GetMatchedFTOCampaignsResponse {
+  repeated FTOCampaign campaigns = 1;
+  repeated SpotlightCampaign spotlight_campaigns = 2;
+}
+
+message SendTrackingEventsRequest {
+  repeated TrackingEvent events = 1;
+}
+
+message SendTrackingEventsResponse {}  // empty message
+
+message SpotlightCampaign {
+  string id = 1;
+  google.protobuf.Timestamp start_date = 2;
+  google.protobuf.Timestamp end_date = 3;
+  string adm = 4;
+  string bid_token = 5;
+}
+
+message TrackingEvent {
+  string creative_id = 1;
+  string campaign_id = 2;
+  string event_type = 3;
+  string ad_format = 4;
+}
+
+message GetPolicyRequest {
+  .public.models.v2.GeoOverride geo_override = 1;
+}
+
+message GetPolicyResponse {
+  string appharbr_policy_id = 1;
+}
+
+service ADService {
+  rpc BidSpotlight(BidSpotlightRequest) returns (BidSpotlightResponse);
+  rpc GetPolicy(GetPolicyRequest) returns (GetPolicyResponse);
+}
+
+service FTOService {
+  rpc GetMatchedFTOCampaigns(GetMatchedFTOCampaignsRequest) returns (GetMatchedFTOCampaignsResponse);
+}
+
+service TrackingService {
+  rpc GetAbnormalCreatives(GetAbnormalCreativesRequest) returns (GetAbnormalCreativesResponse);
+  rpc SendTrackingEvents(SendTrackingEventsRequest) returns (SendTrackingEventsResponse);
+}

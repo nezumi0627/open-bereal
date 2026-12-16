@@ -1,0 +1,689 @@
+syntax = "proto3";
+
+package public.entity.v2;
+
+
+option java_package = "com.bereal.ogma.public_.entity.v2";
+import "google/protobuf/duration.proto";
+import "google/protobuf/field_mask.proto";
+import "google/protobuf/timestamp.proto";
+import "public/models/v2.proto";
+
+enum ScheduledPost_Status {
+  STATUS_UNSPECIFIED = 0;
+  STATUS_PENDING = 1;
+  STATUS_COMPLETED = 2;
+  STATUS_FAILED = 3;
+}
+
+enum CommentSortOrder {
+  COMMENT_SORT_ORDER_UNSPECIFIED = 0;
+  COMMENT_SORT_ORDER_CREATED_AT_ASC = 1;
+  COMMENT_SORT_ORDER_CREATED_AT_DESC = 2;
+}
+
+message CheckPostAccessRequest {
+  string post_id = 1;
+}
+
+message CheckPostAccessResponse {
+  bool has_access = 1;
+}
+
+message CheckScheduledTimeRequest {
+  google.protobuf.Timestamp scheduled_at = 1;
+  google.protobuf.Timestamp taken_at = 2;
+  string region = 3;
+}
+
+message CheckScheduledTimeResponse {
+  bool is_valid = 1;
+  string error_message = 2;
+  google.protobuf.Timestamp next_moment_at = 3;
+}
+
+message CommentLiker {
+  string user_id = 1;
+  google.protobuf.Timestamp created_at = 2;
+}
+
+message CreateCommentLikeRequest {
+  string post_id = 1;
+  string comment_id = 2;
+}
+
+message CreateCommentLikeResponse {}  // empty message
+
+message CreateCommentReactionRequest {
+  string post_id = 1;
+  string comment_id = 2;
+  string reaction = 3;
+}
+
+message CreateCommentReactionResponse {}  // empty message
+
+message CreatePostCommentRequest {
+  string post_id = 1;
+  string content = 2;
+  optional string parent_id = 3;
+  .public.models.v2.CommentMedia media = 4;
+  google.protobuf.Timestamp commented_at = 5;
+}
+
+message CreatePostCommentResponse {
+  string comment_id = 1;
+}
+
+message CreatePostLikeRequest {
+  string post_id = 1;
+}
+
+message CreatePostLikeResponse {}  // empty message
+
+message CreatePostRealmojiRequest {
+  string post_id = 1;
+  string emoji = 2;
+  .public.models.v2.SignedMedia media = 3;
+}
+
+message CreatePostRealmojiResponse {
+  string realmoji_id = 1;
+}
+
+message CreatePostRequest {
+  .public.models.v2.SignedMedia primary = 1;
+  .public.models.v2.SignedMedia primary_placeholder = 2;
+  .public.models.v2.SignedMedia secondary = 3;
+  .public.models.v2.SignedMedia secondary_placeholder = 4;
+  google.protobuf.Timestamp taken_at = 5;
+  .public.models.v2.Post_TypeEnum type = 6;
+  .public.models.v2.Post_Visibility visibility = 7;
+  .public.models.v2.Post_Format format = 8;
+  uint32 retake_counter = 9;
+  .public.models.v2.Post_Origin origin = 10;
+  .public.models.v2.GeoPoint location = 11;
+  .public.models.v2.Music music = 12;
+  optional string caption = 13;
+  optional string overlay_text_json = 14;
+  optional .public.models.v2.Post_Audience target_audience = 15;
+  optional string challenge_id = 16;
+  optional bool comments_disabled = 17;
+  optional bool is_commercial_collab = 18;
+}
+
+message CreatePostResponse {
+  .public.models.v2.Post post = 1;
+}
+
+message CreatePostTagsRequest {
+  string post_id = 1;
+  repeated .public.models.v2.Tag tags = 2;
+  repeated .public.models.v2.TagToRemove tags_to_remove = 3;
+}
+
+message CreatePostTagsResponse {
+  repeated CreatePostTagsResponse_CreatedTagResult created_tags = 1;
+  repeated CreatePostTagsResponse_RemovedTagResult removed_tags = 2;
+}
+
+message CreatePostTagsResponse_CreatedTagResult {
+  oneof result {
+    string tag_id = 1;
+    .public.models.v2.Error error = 2;
+  }
+}
+
+message CreatePostTagsResponse_RemovedTagResult {
+  oneof result {
+    string tag_id = 1;
+    .public.models.v2.Error error = 2;
+  }
+}
+
+message CreateRepostRequest {
+  string parent_post_id = 1;
+  .public.models.v2.Post_Visibility visibility = 2;
+}
+
+message CreateRepostResponse {
+  .public.models.v2.Repost repost = 1;
+}
+
+message CreateScheduledPostRequest {
+  CreatePostRequest post_to_scheduled = 1;
+  google.protobuf.Timestamp scheduled_at = 2;
+  string timezone = 3;
+}
+
+message CreateScheduledPostResponse {
+  ScheduledPost scheduled_post = 1;
+}
+
+message CreateScheduledPostTagsRequest {
+  string scheduled_post_id = 1;
+  repeated .public.models.v2.Tag tags = 2;
+}
+
+message CreateScheduledPostTagsResponse {
+  repeated CreateScheduledPostTagsResponse_CreatedTagResult created_tags = 1;
+}
+
+message CreateScheduledPostTagsResponse_CreatedTagResult {
+  oneof result {
+    string tag_id = 1;
+    .public.models.v2.Error error = 2;
+  }
+}
+
+message DeleteCommentLikeRequest {
+  string post_id = 1;
+  string comment_id = 2;
+}
+
+message DeleteCommentLikeResponse {}  // empty message
+
+message DeleteCommentReactionRequest {
+  string post_id = 1;
+  string comment_id = 2;
+  string reaction = 3;
+}
+
+message DeleteCommentReactionResponse {}  // empty message
+
+message DeletePostCommentRequest {
+  string post_id = 1;
+  string comment_id = 2;
+}
+
+message DeletePostCommentResponse {}  // empty message
+
+message DeletePostLikeRequest {
+  string post_id = 1;
+}
+
+message DeletePostLikeResponse {}  // empty message
+
+message DeletePostRealmojiRequest {
+  string post_id = 1;
+}
+
+message DeletePostRealmojiResponse {}  // empty message
+
+message DeleteRepostRequest {
+  string parent_post_id = 1;
+}
+
+message DeleteRepostResponse {}  // empty message
+
+message DeleteScheduledPostRequest {
+  string scheduled_post_id = 1;
+}
+
+message DeleteScheduledPostResponse {}  // empty message
+
+message GetCommentRepliesRequest {
+  string post_id = 1;
+  string comment_id = 2;
+  optional string cursor = 3;
+  optional int32 page_size = 4;
+}
+
+message GetCommentRepliesResponse {
+  repeated .public.models.v2.Comment comments = 1;
+  optional string cursor = 2;
+  repeated .public.models.v2.User users = 3;
+  optional string previous_cursor = 4;
+}
+
+message GetMyScheduledPostsRequest {
+  optional ScheduledPost_Status status = 1;
+  int64 limit = 2;
+}
+
+message GetMyScheduledPostsResponse {
+  repeated ScheduledPost scheduled_posts = 1;
+}
+
+message GetNbCommentReactionsRequest {
+  string post_id = 1;
+}
+
+message GetNbCommentReactionsResponse {
+  map<string, ReactionCounters> nb_reactions_by_comment = 1;
+}
+
+message GetPostCommentsRequest {
+  string post_id = 1;
+  optional string cursor = 2;
+  optional bool use_hierarchical_comments = 3;
+  optional int32 page_size = 4;
+  optional int32 children_page_size = 5;
+  optional CommentSortOrder sort_order = 6;
+}
+
+message GetPostCommentsResponse {
+  repeated .public.models.v2.Comment comments = 1;
+  optional string cursor = 2;
+  repeated .public.models.v2.User users = 3;
+}
+
+message GetPostRealmojisRequest {
+  string post_id = 1;
+  optional string cursor = 2;
+  optional int32 page_size = 3;
+}
+
+message GetPostRealmojisResponse {
+  repeated .public.models.v2.Realmoji realmojis = 1;
+  optional string cursor = 2;
+  repeated .public.models.v2.User users = 3;
+}
+
+message GetPostsRequest {
+  repeated string post_ids = 1;
+  .public.models.v2.KnownEntities known_entities = 2;
+  .public.models.v2.HydrationSize hydration_size = 3;
+  repeated .public.models.v2.ExtraFeature extra_features = 4;
+  bool force_fresh = 5;
+}
+
+message GetPostsResponse {
+  .public.models.v2.Entities entities = 1;
+  repeated .public.models.v2.Relationship relationships = 2;
+  .public.models.v2.PageMetadata page_metadata = 3;
+  repeated .public.models.v2.Error errors = 4;
+  google.protobuf.Duration cooldown = 5;
+}
+
+message GetScheduledPostRequest {
+  string scheduled_post_id = 1;
+}
+
+message GetScheduledPostResponse {
+  ScheduledPost scheduled_post = 1;
+}
+
+message GetUserCommentReactionsRequest {
+  repeated string post_ids = 1;
+}
+
+message GetUserCommentReactionsResponse {
+  map<string, ReactionsByComment> comment_reactions_by_post = 1;
+}
+
+message GetUserInterestRequest {}  // empty message
+
+message GetUserInterestResponse {
+  string user_id = 1;
+  google.protobuf.Timestamp update_time = 2;
+  repeated string interests = 3;
+  repeated UserInterest interests_v2 = 4;
+}
+
+message GetUserProfileRequest {
+  string user_id = 1;
+  string username = 2;
+  GetUserProfileRequest_CountersOption options = 3;
+}
+
+message GetUserProfileRequest_CountersOption {
+  bool posts = 1;
+  bool followers = 2;
+  bool followings = 3;
+  bool friends = 4;
+  bool streaks = 5;
+}
+
+message GetUserProfileResponse {
+  .public.models.v2.User user = 1;
+  .public.models.v2.UserCounter counter = 2;
+  repeated .public.models.v2.Relationship relationships = 3;
+  GetUserProfileResponse_CommonFriends common_friends = 4;
+}
+
+message GetUserProfileResponse_CommonFriends {
+  repeated .public.models.v2.User users = 1;
+  int32 total = 2;
+}
+
+message GetUsersRequest {
+  repeated string user_ids = 1;
+}
+
+message GetUsersResponse {
+  repeated .public.models.v2.User users = 1;
+  .public.models.v2.PageMetadata page_metadata = 2;
+  repeated .public.models.v2.Error errors = 3;
+  google.protobuf.Duration cooldown = 4;
+}
+
+message ListCommentLikersRequest {
+  string post_id = 1;
+  string comment_id = 2;
+  optional string cursor = 3;
+  int32 limit = 4;
+}
+
+message ListCommentLikersResponse {
+  repeated CommentLiker likers = 1;
+  string cursor = 2;
+  repeated .public.models.v2.User users = 3;
+}
+
+message ListMyRepostsRequest {
+  repeated string moment_ids = 1;
+}
+
+message ListMyRepostsResponse {
+  repeated .public.models.v2.Repost reposts = 1;
+}
+
+message Occupation {
+  string id = 1;
+  string name = 2;
+  bool is_ugc = 3;
+}
+
+message PutUserInterestRequest {
+  repeated string interests = 1;
+}
+
+message PutUserInterestResponse {
+  string user_id = 1;
+  google.protobuf.Timestamp update_time = 2;
+  repeated string interests = 3;
+}
+
+message ReactionCounters {
+  map<string, int32> counter_by_reaction = 1;
+}
+
+message Reactions {
+  map<string, bool> reactions = 1;
+}
+
+message ReactionsByComment {
+  map<string, Reactions> reactions_by_comment = 2;
+}
+
+message ReschedulePostRequest {
+  string scheduled_post_id = 1;
+  google.protobuf.Timestamp scheduled_at = 2;
+  string timezone = 3;
+}
+
+message ReschedulePostResponse {
+  ScheduledPost scheduled_post = 1;
+}
+
+message ScheduledPost {
+  string scheduled_post_id = 1;
+  .public.models.v2.Post post = 2;
+  google.protobuf.Timestamp scheduled_at = 3;
+  ScheduledPost_Status status = 4;
+  google.protobuf.Timestamp created_at = 5;
+  google.protobuf.Timestamp updated_at = 6;
+  google.protobuf.Timestamp processed_at = 7;
+  string error_message = 8;
+  string impersonated_by = 9;
+  repeated .public.models.v2.Tag tags = 10;
+  repeated .public.models.v2.Tag tag_mentions = 11;
+  repeated .public.models.v2.Tag tag_uris = 12;
+}
+
+message School {
+  string id = 1;
+  string name = 2;
+  string country_code = 3;
+  bool is_ugc = 4;
+}
+
+message SearchInterestRequest {
+  string query = 1;
+}
+
+message SearchInterestResponse {
+  repeated .public.models.v2.Interest interests = 1;
+}
+
+message SearchOccupationRequest {
+  string query = 1;
+  string user_language = 2;
+}
+
+message SearchOccupationResponse {
+  repeated Occupation occupations = 1;
+}
+
+message SearchSchoolRequest {
+  string query = 1;
+  optional string country_code = 2;
+}
+
+message SearchSchoolResponse {
+  repeated School schools = 1;
+}
+
+message SetAstroSignRequest {
+  string user_id = 1;
+  .public.models.v2.AstroSign astro_sign = 2;
+  optional bool clear_astro_sign = 3;
+}
+
+message SetAstroSignResponse {
+  .public.models.v2.AstroSign astro_sign = 1;
+}
+
+message SetLocationRequest {
+  string user_id = 1;
+  string place_id = 2;
+  optional bool clear_location = 3;
+  string location_name = 4;
+}
+
+message SetLocationResponse {
+  string place_id = 1;
+  string location_name = 2;
+}
+
+message SetOccupationRequest {
+  string user_id = 1;
+  string user_language = 2;
+  oneof occupation_selection {
+    string occupation_id = 3;
+    string occupation_name = 4;
+  }
+  optional bool clear_occupation = 5;
+}
+
+message SetOccupationResponse {
+  string occupation_id = 1;
+}
+
+message SetSchoolRequest {
+  string user_id = 1;
+  oneof school_selection {
+    string school_id = 2;
+    string school_name = 3;
+  }
+  string country_code = 4;
+  uint64 graduation_year = 5;
+  optional bool clear_school_and_graduation_year = 6;
+}
+
+message SetSchoolResponse {
+  string school_id = 1;
+}
+
+message UpdatePostRequest {
+  string post_id = 1;
+  UpdatePostRequest_Update update = 2;
+  UpdatePostRequest_Clear clear = 3;
+}
+
+message UpdatePostRequest_Update {
+  .public.models.v2.Music music = 1;
+  .public.models.v2.GeoPoint location = 2;
+  optional bool comments_disabled = 3;
+  optional string caption = 4;
+  optional .public.models.v2.Post_Visibility visibility = 5;
+  optional .public.models.v2.Post_Audience audience = 6;
+  repeated .public.models.v2.Tag tag_mentions = 7;
+  repeated .public.models.v2.Tag tag_uris = 8;
+}
+
+message UpdatePostRequest_Clear {
+  bool music = 1;
+  bool location = 2;
+  bool comments_disabled = 3;
+  bool caption = 4;
+  bool tag_mentions = 5;
+  bool tag_uris = 6;
+}
+
+message UpdatePostResponse {
+  google.protobuf.Timestamp updated_at = 1;
+}
+
+message UpdateScheduledPost {
+  optional string caption = 1;
+  optional .public.models.v2.Post_Visibility visibility = 2;
+  optional .public.models.v2.Post_Audience target_audience = 3;
+  .public.models.v2.GeoPoint location = 4;
+  .public.models.v2.Music music = 5;
+  repeated .public.models.v2.Tag tags = 6;
+  optional bool comments_disabled = 7;
+  optional bool is_commercial_collab = 8;
+  repeated .public.models.v2.Tag tag_mention = 9;
+  repeated .public.models.v2.Tag tag_uri = 10;
+}
+
+message UpdateScheduledPostRequest {
+  string scheduled_post_id = 1;
+  UpdateScheduledPost update_fields = 2;
+  google.protobuf.FieldMask update_mask = 3;
+}
+
+message UpdateScheduledPostResponse {
+  ScheduledPost scheduled_post = 1;
+}
+
+message UpdateUserRequest {
+  optional bool public_profile_enabled = 1;
+  optional bool connect_profile_enabled = 2;
+}
+
+message UpdateUserResponse {
+  google.protobuf.Timestamp updated_at = 1;
+}
+
+message UserInterest {
+  string id = 1;
+  string value = 2;
+}
+
+message ListTaggedPostsByUserRequest {
+  optional string cursor = 1;
+  int32 limit = 2;
+}
+
+message ListTaggedPostsByUserResponse {
+  repeated ListTaggedPostsByUserResponse_TaggedPost tagged_posts = 1;
+  string cursor = 2;
+}
+
+message ListTaggedPostsByUserResponse_TaggedPost {
+  string post_id = 1;
+  google.protobuf.Timestamp post_updated_at = 2;
+  string targeted_user_id = 3;
+}
+
+message SetPostsAsPublicRequest {
+  repeated string post_ids = 1;
+}
+
+message SetPostsAsPublicResponse {
+  repeated string updated_post_ids = 1;
+  google.protobuf.Timestamp updated_at = 2;
+}
+
+message DeletePostBtsMediaRequest {
+  string post_id = 1;
+}
+
+message DeletePostBtsMediaResponse {
+  google.protobuf.Timestamp updated_at = 1;
+}
+
+message GetCommentContextRequest {
+  string post_id = 1;
+  string comment_id = 2;
+}
+
+message GetCommentContextResponse {
+  .public.models.v2.Comment comment = 1;
+  .public.models.v2.Comment parent = 2;
+  optional string next_reply_cursor = 3;
+  optional string previous_reply_cursor = 4;
+  repeated .public.models.v2.User users = 5;
+}
+
+service PostService {
+  rpc CheckPostAccess(CheckPostAccessRequest) returns (CheckPostAccessResponse);
+  rpc CreateCommentLike(CreateCommentLikeRequest) returns (CreateCommentLikeResponse);
+  rpc CreateCommentReaction(CreateCommentReactionRequest) returns (CreateCommentReactionResponse);
+  rpc CreatePost(CreatePostRequest) returns (CreatePostResponse);
+  rpc CreatePostComment(CreatePostCommentRequest) returns (CreatePostCommentResponse);
+  rpc CreatePostLike(CreatePostLikeRequest) returns (CreatePostLikeResponse);
+  rpc CreatePostRealmoji(CreatePostRealmojiRequest) returns (CreatePostRealmojiResponse);
+  rpc CreatePostTags(CreatePostTagsRequest) returns (CreatePostTagsResponse);
+  rpc DeleteCommentLike(DeleteCommentLikeRequest) returns (DeleteCommentLikeResponse);
+  rpc DeleteCommentReaction(DeleteCommentReactionRequest) returns (DeleteCommentReactionResponse);
+  rpc DeletePostComment(DeletePostCommentRequest) returns (DeletePostCommentResponse);
+  rpc DeletePostLike(DeletePostLikeRequest) returns (DeletePostLikeResponse);
+  rpc DeletePostRealmoji(DeletePostRealmojiRequest) returns (DeletePostRealmojiResponse);
+  rpc GetCommentReplies(GetCommentRepliesRequest) returns (GetCommentRepliesResponse);
+  rpc GetNbCommentReactions(GetNbCommentReactionsRequest) returns (GetNbCommentReactionsResponse);
+  rpc GetPostComments(GetPostCommentsRequest) returns (GetPostCommentsResponse);
+  rpc GetPostRealmojis(GetPostRealmojisRequest) returns (GetPostRealmojisResponse);
+  rpc GetPosts(GetPostsRequest) returns (GetPostsResponse);
+  rpc GetUserCommentReactions(GetUserCommentReactionsRequest) returns (GetUserCommentReactionsResponse);
+  rpc ListCommentLikers(ListCommentLikersRequest) returns (ListCommentLikersResponse);
+  rpc SetPostsAsPublic(SetPostsAsPublicRequest) returns (SetPostsAsPublicResponse);
+  rpc UpdatePost(UpdatePostRequest) returns (UpdatePostResponse);
+  rpc ListTaggedPostsByUser(ListTaggedPostsByUserRequest) returns (ListTaggedPostsByUserResponse);
+  rpc DeletePostBtsMedia(DeletePostBtsMediaRequest) returns (DeletePostBtsMediaResponse);
+  rpc GetCommentContext(GetCommentContextRequest) returns (GetCommentContextResponse);
+}
+
+service RepostService {
+  rpc CreateRepost(CreateRepostRequest) returns (CreateRepostResponse);
+  rpc DeleteRepost(DeleteRepostRequest) returns (DeleteRepostResponse);
+  rpc ListMyReposts(ListMyRepostsRequest) returns (ListMyRepostsResponse);
+}
+
+service ScheduledPostService {
+  rpc CheckScheduledTime(CheckScheduledTimeRequest) returns (CheckScheduledTimeResponse);
+  rpc CreateScheduledPost(CreateScheduledPostRequest) returns (CreateScheduledPostResponse);
+  rpc CreateScheduledPostTags(CreateScheduledPostTagsRequest) returns (CreateScheduledPostTagsResponse);
+  rpc DeleteScheduledPost(DeleteScheduledPostRequest) returns (DeleteScheduledPostResponse);
+  rpc GetMyScheduledPosts(GetMyScheduledPostsRequest) returns (GetMyScheduledPostsResponse);
+  rpc GetScheduledPost(GetScheduledPostRequest) returns (GetScheduledPostResponse);
+  rpc ReschedulePost(ReschedulePostRequest) returns (ReschedulePostResponse);
+  rpc UpdateScheduledPost(UpdateScheduledPostRequest) returns (UpdateScheduledPostResponse);
+}
+
+service UserService {
+  rpc GetUserInterest(GetUserInterestRequest) returns (GetUserInterestResponse);
+  rpc GetUserProfile(GetUserProfileRequest) returns (GetUserProfileResponse);
+  rpc GetUsers(GetUsersRequest) returns (GetUsersResponse);
+  rpc PutUserInterest(PutUserInterestRequest) returns (PutUserInterestResponse);
+  rpc SearchInterest(SearchInterestRequest) returns (SearchInterestResponse);
+  rpc SearchOccupation(SearchOccupationRequest) returns (SearchOccupationResponse);
+  rpc SearchSchool(SearchSchoolRequest) returns (SearchSchoolResponse);
+  rpc SetAstroSign(SetAstroSignRequest) returns (SetAstroSignResponse);
+  rpc SetLocation(SetLocationRequest) returns (SetLocationResponse);
+  rpc SetOccupation(SetOccupationRequest) returns (SetOccupationResponse);
+  rpc SetSchool(SetSchoolRequest) returns (SetSchoolResponse);
+  rpc UpdateUser(UpdateUserRequest) returns (UpdateUserResponse);
+}

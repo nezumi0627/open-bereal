@@ -1,0 +1,136 @@
+syntax = "proto3";
+
+package public.streaks.v2;
+
+
+option java_package = "com.bereal.ogma.public_.streaks.v2";
+import "google/protobuf/timestamp.proto";
+import "public/models/v2.proto";
+
+enum DayState {
+  DAY_STATE_UNSPECIFIED = 0;
+  DAY_STATE_FROZEN = 1;
+  DAY_STATE_PROGRESS = 2;
+  DAY_STATE_MEMORY = 3;
+}
+
+enum RecoveryOption {
+  RECOVERY_OPTION_UNSPECIFIED = 0;
+  RECOVERY_OPTION_AUTO_FROZEN = 1;
+  RECOVERY_OPTION_COMEBACK = 3;
+}
+
+enum ComebackStatus {
+  COMEBACK_STATUS_UNSPECIFIED = 0;
+  COMEBACK_STATUS_OFFERED = 1;
+  COMEBACK_STATUS_IN_PROGRESS = 2;
+}
+
+message AcceptStreakRecoverOfferRequest {
+  string offer_id = 1;
+}
+
+message AcceptStreakRecoverOfferResponse {}  // empty message
+
+message CompensationDay {
+  string calendar_day = 1;
+  string moment_id = 2;
+  DayState day_state = 3;
+}
+
+message GetCompensationDaysRequest {}  // empty message
+
+message GetCompensationDaysResponse {
+  repeated CompensationDay compensation_days = 1;
+}
+
+message GetLastFrozenStreakCompensationRequest {
+  bool is_debug = 1;
+}
+
+message GetLastFrozenStreakCompensationResponse {
+  string frozen_moment_calendar_day = 1;
+  string frozen_moment_id = 2;
+  repeated HydratedPostAroundFrozenMoment posts = 3;
+}
+
+message GetStreakRecoverOfferRequest {}  // empty message
+
+message GetStreakRecoverOfferResponse {
+  string offer_id = 1;
+  int64 streak_to_recover = 2;
+  int64 expires_in = 3;
+}
+
+message GetStreakRecoveryInfoRequest {
+  string moment_id = 1;
+  bool include_paid_freeze = 2;
+  .public.models.v2.Region region = 3;
+}
+
+message GetStreakRecoveryInfoResponse {
+  RecoveryOption recovery_option = 1;
+  int64 streak_to_recover = 2;
+  string moment_id = 3;
+  google.protobuf.Timestamp expires_at = 4;
+  oneof recovery_payload {
+    StreakComeback comeback = 5;
+    StreakAutoFreeze auto_freeze = 6;
+  }
+}
+
+message HydratedPostAroundFrozenMoment {
+  optional string post_id = 1;
+  string post_moment_id = 2;
+  string post_moment_calendar_day = 3;
+  .public.models.v2.Post post_details = 4;
+  DayState day_state = 5;
+}
+
+message SkipStreakRecoverOfferRequest {
+  string offer_id = 1;
+}
+
+message SkipStreakRecoverOfferResponse {}  // empty message
+
+message DeclineStreakRecoveryOfferRequest {
+  string offer_id = 1;
+  oneof offer {
+    DeclineStreakRecoveryOfferRequest_Comeback comeback = 2;
+    DeclineStreakRecoveryOfferRequest_AutoFreeze auto_freeze = 3;
+  }
+}
+
+message DeclineStreakRecoveryOfferRequest_AutoFreeze {
+  string moment_id = 1;
+}
+
+message DeclineStreakRecoveryOfferRequest_Comeback {
+  string offer_id = 1;
+}
+
+message DeclineStreakRecoveryOfferResponse {}  // empty message
+
+message StreakAutoFreeze {
+  int32 remaining_moments = 1;
+}
+
+message StreakComeback {
+  ComebackStatus status = 1;
+  string offer_id = 2;
+  int64 streak_to_recover = 3;
+  int32 progress_current = 4;
+  int32 progress_target = 5;
+  google.protobuf.Timestamp expires_at = 6;
+  string recovery_started_at_moment_date = 7;
+}
+
+service StreaksService {
+  rpc AcceptStreakRecoverOffer(AcceptStreakRecoverOfferRequest) returns (AcceptStreakRecoverOfferResponse);
+  rpc GetCompensationDays(GetCompensationDaysRequest) returns (GetCompensationDaysResponse);
+  rpc GetLastFrozenStreakCompensation(GetLastFrozenStreakCompensationRequest) returns (GetLastFrozenStreakCompensationResponse);
+  rpc GetStreakRecoverOffer(GetStreakRecoverOfferRequest) returns (GetStreakRecoverOfferResponse);
+  rpc GetStreakRecoveryInfo(GetStreakRecoveryInfoRequest) returns (GetStreakRecoveryInfoResponse);
+  rpc SkipStreakRecoverOffer(SkipStreakRecoverOfferRequest) returns (SkipStreakRecoverOfferResponse);
+  rpc DeclineStreakRecoveryOffer(DeclineStreakRecoveryOfferRequest) returns (DeclineStreakRecoveryOfferResponse);
+}

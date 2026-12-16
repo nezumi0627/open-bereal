@@ -1,0 +1,24 @@
+syntax = "proto3";
+
+package public.location.v2;
+
+
+option java_package = "com.bereal.ogma.public_.location.v2";
+
+message Place {
+  string place_id = 1;
+  string full_address = 2;
+  string display_name = 3;
+}
+
+message SearchPlacesRequest {
+  string input = 1;
+}
+
+message SearchPlacesResponse {
+  repeated Place places = 1;
+}
+
+service PlacesService {
+  rpc SearchPlaces(SearchPlacesRequest) returns (SearchPlacesResponse);
+}

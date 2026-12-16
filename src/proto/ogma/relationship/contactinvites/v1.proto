@@ -1,0 +1,132 @@
+syntax = "proto3";
+
+package relationship.contactinvites.v1;
+
+
+option java_package = "com.bereal.ogma.relationship.contactinvites.v1";
+import "common/client/v1.proto";
+import "common/core/v1.proto";
+import "google/protobuf/empty.proto";
+import "google/protobuf/timestamp.proto";
+
+enum ExternalPlatform {
+  EXTERNAL_PLATFORM_UNSPECIFIED = 0;
+  EXTERNAL_PLATFORM_MOBILE = 1;
+  EXTERNAL_PLATFORM_USER_ID = 2;
+}
+
+message Contact {
+  ExternalPlatform external_platform = 1;
+  string external_id = 2;
+  string source = 3;
+}
+
+message Contactinvite {
+  .common.core.v1.UserId user_id = 1;
+  ExternalPlatform external_platform = 2;
+  string external_id = 3;
+  .common.core.v1.UserId accepted_user_id = 4;
+  google.protobuf.Timestamp accepted_at = 5;
+  google.protobuf.Timestamp created_at = 6;
+  google.protobuf.Timestamp updated_at = 7;
+  string invite_link = 8;
+  string source = 9;
+}
+
+message CreateAdminRequest {
+  .common.core.v1.UserId user_id = 1;
+  ExternalPlatform external_platform = 2;
+  string external_id = 3;
+  .common.core.v1.UserId accepted_user_id = 4;
+  string source = 5;
+}
+
+message CreateManyRequest {
+  repeated Contact contacts = 1;
+}
+
+message CreateManyResponse {
+  repeated Contactinvite contactinvites = 1;
+}
+
+message CreateRequest {
+  ExternalPlatform external_platform = 2;
+  string external_id = 3;
+  string source = 4;
+}
+
+message CreateResponse {
+  Contactinvite contactinvite = 1;
+}
+
+message DeleteByUserIdRequest {
+  .common.core.v1.UserId user_id = 1;
+}
+
+message DeleteByUserIdResponse {
+  int64 deleted_count = 1;
+}
+
+message GetByExternalIdRequest {
+  ExternalPlatform external_platform = 1;
+  string external_id = 2;
+}
+
+message GetByExternalIdResponse {
+  repeated Contactinvite contactinvites = 1;
+}
+
+message ListDormantFriendsRequest {}  // empty message
+
+message ListDormantFriendsResponse {
+  repeated ListDormantFriendsResponse_Friend friends = 1;
+}
+
+message ListDormantFriendsResponse_Friend {
+  .common.client.v1.User user = 1;
+  bool has_been_sparked = 2;
+  bool is_reachable = 3;
+}
+
+message ListRequest {
+  .common.core.v1.UserId user_id = 1;
+}
+
+message ListResponse {
+  repeated Contactinvite contactinvites = 1;
+}
+
+message UpdateRequest {
+  UpdateRequest_Query query = 1;
+  UpdateRequest_Update update = 2;
+}
+
+message UpdateRequest_Query {
+  .common.core.v1.UserId user_id = 1;
+  ExternalPlatform external_platform = 2;
+  string external_id = 3;
+}
+
+message UpdateResponse {
+  Contactinvite contactinvite = 1;
+}
+
+message UpdateRequest_Update {
+  .common.core.v1.UserId accepted_user_id = 1;
+  google.protobuf.Timestamp accepted_at = 2;
+}
+
+service ContactinvitesAdminService {
+  rpc Create(CreateAdminRequest) returns (CreateResponse);
+  rpc DeleteByUserId(DeleteByUserIdRequest) returns (DeleteByUserIdResponse);
+  rpc GetByExternalId(GetByExternalIdRequest) returns (GetByExternalIdResponse);
+  rpc List(ListRequest) returns (ListResponse);
+  rpc Update(UpdateRequest) returns (UpdateResponse);
+}
+
+service ContactinvitesService {
+  rpc Create(CreateRequest) returns (CreateResponse);
+  rpc CreateMany(CreateManyRequest) returns (CreateManyResponse);
+  rpc List(google.protobuf.Empty) returns (ListResponse);
+  rpc ListDormantFriends(ListDormantFriendsRequest) returns (ListDormantFriendsResponse);
+}

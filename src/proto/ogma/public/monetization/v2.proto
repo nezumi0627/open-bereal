@@ -1,0 +1,51 @@
+syntax = "proto3";
+
+package public.monetization.v2;
+
+
+option java_package = "com.bereal.ogma.public_.monetization.v2";
+
+enum OrderStatus {
+  ORDER_STATUS_UNSPECIFIED = 0;
+  ORDER_STATUS_PENDING = 1;
+  ORDER_STATUS_PAID = 2;
+  ORDER_STATUS_REFUNDED = 3;
+  ORDER_STATUS_CANCELED = 4;
+}
+
+enum Provider {
+  PROVIDER_UNSPECIFIED = 0;
+  PROVIDER_APPLE = 1;
+  PROVIDER_GOOGLE = 2;
+}
+
+enum TransactionStatus {
+  TRANSACTION_STATUS_UNSPECIFIED = 0;
+  TRANSACTION_STATUS_SUCCESS = 1;
+}
+
+message CreateOrderRequest {
+  string product_id = 1;
+  Provider provider = 2;
+}
+
+message CreateOrderResponse {
+  string order_id = 1;
+  string external_product_id = 2;
+}
+
+message SubmitPaymentReceiptRequest {
+  string order_id = 1;
+  Provider provider = 2;
+  string receipt = 3;
+}
+
+message SubmitPaymentReceiptResponse {
+  reserved 1, 2;
+  reserved "status", "rejection_reason";
+}
+
+service MonetizationService {
+  rpc CreateOrder(CreateOrderRequest) returns (CreateOrderResponse);
+  rpc SubmitPaymentReceipt(SubmitPaymentReceiptRequest) returns (SubmitPaymentReceiptResponse);
+}

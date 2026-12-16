@@ -1,0 +1,17 @@
+syntax = "proto3";
+
+package relationship.socialproof.v1;
+
+
+option java_package = "com.bereal.ogma.relationship.socialproof.v1";
+import "common/client/v1.proto";
+
+message GetForRealetteRequest {}  // empty message
+
+message GetForRealetteResponse {
+  repeated .common.client.v1.User friends_that_have_posted_a_realette = 1;
+}
+
+service SocialProofService {
+  rpc GetForRealette(GetForRealetteRequest) returns (GetForRealetteResponse);
+}

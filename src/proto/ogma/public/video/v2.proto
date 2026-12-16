@@ -1,0 +1,61 @@
+syntax = "proto3";
+
+package public.video.v2;
+
+
+option java_package = "com.bereal.ogma.public_.video.v2";
+import "public/models/v2.proto";
+
+enum LikeState {
+  LIKE_STATE_UNSPECIFIED = 0;
+  LIKE_STATE_LIKED = 1;
+  LIKE_STATE_UNLIKED = 2;
+}
+
+enum FeedItemType {
+  FEED_ITEM_TYPE_UNSPECIFIED = 0;
+  FEED_ITEM_TYPE_POST = 1;
+}
+
+message LogInteractionRequest {
+  string post_id = 1;
+  LikeState like_state = 2;
+  bool has_shared = 3;
+  bool has_commented = 4;
+  bool has_followed_creator = 5;
+  uint32 watch_time_percent = 6;
+  uint32 watch_time_ms = 7;
+}
+
+message LogInteractionResponse {}  // empty message
+
+message FeedItem {
+  FeedItemType type = 1;
+  string id = 2;
+  SocialContext social_context = 3;
+}
+
+message GetVideoFeedRequest {
+  string country = 2;
+  repeated string spoken_languages = 3;
+  repeated string seen_post_ids = 4;
+}
+
+message GetVideoFeedResponse {
+  repeated FeedItem items = 1;
+  VideoFeedEntities entities = 2;
+}
+
+message SocialContext {
+  repeated string liked_by_friend_ids = 1;
+}
+
+message VideoFeedEntities {
+  repeated .public.models.v2.Post posts = 1;
+  repeated .public.models.v2.User users = 2;
+}
+
+service FeedService {
+  rpc GetVideoFeed(GetVideoFeedRequest) returns (GetVideoFeedResponse);
+  rpc LogInteraction(LogInteractionRequest) returns (LogInteractionResponse);
+}

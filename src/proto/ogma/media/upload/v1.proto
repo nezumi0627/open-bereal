@@ -1,0 +1,111 @@
+syntax = "proto3";
+
+package media.upload.v1;
+
+
+option java_package = "com.bereal.ogma.media.upload.v1";
+import "google/protobuf/timestamp.proto";
+
+enum CreateUploadUrlsRequest_TypeEnum {
+  TYPE_UNSPECIFIED = 0;
+  TYPE_CHAT_POST = 1;
+  TYPE_CHAT_INSTANT_REALMOJI = 2;
+  TYPE_CHAT_CAMERA_ROLL = 3;
+  TYPE_CHAT_CAMERA_ROLL_THUMBNAIL = 4;
+  TYPE_CHAT_IMAGE = 5;
+  TYPE_VOICE_NOTE = 6;
+  TYPE_CHAT_VIDEO = 7;
+}
+
+enum PostUploadUrls_Provider {
+  PROVIDER_UNSPECIFIED = 0;
+  PROVIDER_GOOGLE = 1;
+  PROVIDER_AWS = 2;
+}
+
+message AWSUploadUrl {
+  string id = 1;
+}
+
+message InstantRealmojiUrl {
+  oneof url {
+    GoogleUploadUrl google_url = 1;
+    AWSUploadUrl aws_url = 2;
+  }
+}
+
+message CameraRollThumbnailUploadUrl {
+  oneof url {
+    GoogleUploadUrl google_url = 1;
+    AWSUploadUrl aws_url = 2;
+  }
+}
+
+message CameraRollUploadUrl {
+  oneof url {
+    GoogleUploadUrl google_url = 1;
+    AWSUploadUrl aws_url = 2;
+  }
+}
+
+message CreateUploadUrlsRequest {
+  CreateUploadUrlsRequest_TypeEnum type = 1;
+  string mime_type = 2;
+}
+
+message CreateUploadUrlsResponse {
+  repeated PostUploadUrls post = 1;
+  repeated InstantRealmojiUrl instant_realmoji = 2;
+  repeated CameraRollUploadUrl camera_rolls = 3;
+  repeated CameraRollThumbnailUploadUrl camera_roll_thumbnails = 4;
+  repeated ImageUploadUrl images = 5;
+  repeated VoiceNoteUploadUrl voice_notes = 6;
+  repeated VideoUploadUrl videos = 7;
+  repeated VideoThumbnailUploadUrl video_thumbnails = 8;
+}
+
+message GoogleUploadUrl {
+  string id = 1;
+  string upload_url = 2;
+  string url = 3;
+  google.protobuf.Timestamp expire_at = 4;
+  map<string, string> headers = 5;
+  string signature = 6;
+  string bucket = 7;
+}
+
+message ImageUploadUrl {
+  GoogleUploadUrl google_url = 1;
+}
+
+message PostUploadUrls {
+  PostUploadUrls_Provider provider = 1;
+  oneof primary {
+    GoogleUploadUrl primary_google_url = 2;
+    AWSUploadUrl primary_aws_url = 3;
+  }
+  oneof secondary {
+    GoogleUploadUrl secondary_google_url = 4;
+    AWSUploadUrl secondary_aws_url = 5;
+  }
+}
+
+message VideoThumbnailUploadUrl {
+  oneof url {
+    GoogleUploadUrl google_url = 1;
+  }
+}
+
+message VideoUploadUrl {
+  oneof url {
+    GoogleUploadUrl google_url = 1;
+  }
+}
+
+message VoiceNoteUploadUrl {
+  GoogleUploadUrl google_url = 1;
+}
+
+service MediaUploadService {
+  rpc CreateUploadUrls(CreateUploadUrlsRequest) returns (CreateUploadUrlsResponse);
+}

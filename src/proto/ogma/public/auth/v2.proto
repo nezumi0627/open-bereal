@@ -1,0 +1,630 @@
+syntax = "proto3";
+
+package public.auth.v2;
+
+
+option java_package = "com.bereal.ogma.public_.auth.v2";
+import "common/core/v1.proto";
+import "google/protobuf/timestamp.proto";
+import "public/models/v2.proto";
+
+enum EmailVerificationStatus {
+  EMAIL_VERIFICATION_STATUS_UNSPECIFIED = 0;
+  EMAIL_VERIFICATION_STATUS_VERIFIED = 1;
+  EMAIL_VERIFICATION_STATUS_UNVERIFIED = 2;
+  EMAIL_VERIFICATION_STATUS_NOT_FOUND = 3;
+}
+
+enum IssueTokenByPhoneNumberRequest_FlowType {
+  FLOW_TYPE_UNSPECIFIED = 0;
+  FLOW_TYPE_LOGIN = 1;
+  FLOW_TYPE_CREATE_ACCOUNT = 2;
+}
+
+enum IssueTokenByPhoneNumberResponse_AdditionalStepType {
+  ADDITIONAL_STEP_TYPE_UNSPECIFIED = 0;
+  ADDITIONAL_STEP_TYPE_EMAIL_CHECK = 1;
+  ADDITIONAL_STEP_TYPE_BIRTHDATE_CHECK = 2;
+  ADDITIONAL_STEP_TYPE_FRIENDS_CHECK = 3;
+}
+
+enum LinkEmailResponse_Status {
+  STATUS_UNSPECIFIED = 0;
+  STATUS_SENT = 1;
+  STATUS_ALREADY_VERIFIED = 2;
+  STATUS_EMAIL_TAKEN = 3;
+}
+
+enum Order {
+  ORDER_UNSPECIFIED = 0;
+  ORDER_ASC = 1;
+  ORDER_DESC = 2;
+}
+
+enum SelfieAccountRecoveryStatus {
+  SELFIE_ACCOUNT_RECOVERY_STATUS_UNSPECIFIED = 0;
+  SELFIE_ACCOUNT_RECOVERY_STATUS_PENDING = 1;
+  SELFIE_ACCOUNT_RECOVERY_STATUS_PROCESSING = 2;
+  SELFIE_ACCOUNT_RECOVERY_STATUS_APPROVED = 3;
+  SELFIE_ACCOUNT_RECOVERY_STATUS_REJECTED = 4;
+  SELFIE_ACCOUNT_RECOVERY_STATUS_REVIEWING = 5;
+  SELFIE_ACCOUNT_RECOVERY_STATUS_COMPLETED = 6;
+  SELFIE_ACCOUNT_RECOVERY_STATUS_FAILED = 7;
+  SELFIE_ACCOUNT_RECOVERY_STATUS_CANCELED = 8;
+}
+
+enum SelfieStatus {
+  SELFIE_STATUS_UNSPECIFIED = 0;
+  SELFIE_STATUS_PENDING = 1;
+  SELFIE_STATUS_PROCESSING = 2;
+  SELFIE_STATUS_APPROVED = 3;
+  SELFIE_STATUS_REJECTED = 4;
+  SELFIE_STATUS_REVIEWING = 5;
+  SELFIE_STATUS_COMPLETED = 6;
+  SELFIE_STATUS_FAILED = 7;
+}
+
+enum SignInWithPrivateKeyStatus {
+  SIGN_IN_WITH_PRIVATE_KEY_STATUS_UNSPECIFIED = 0;
+  SIGN_IN_WITH_PRIVATE_KEY_STATUS_SUCCESS = 1;
+  SIGN_IN_WITH_PRIVATE_KEY_STATUS_FORCE_DELETE_KEY = 2;
+}
+
+enum AccountRecoveryDecisionRequest_Decision {
+  DECISION_UNSPECIFIED = 0;
+  DECISION_APPROVE = 1;
+  DECISION_REJECT = 2;
+}
+
+message AccountRecoveryDecisionRequest {
+  string recovery_id = 1;
+  AccountRecoveryDecisionRequest_Decision decision = 2;
+  optional string comment = 3;
+  string moderator_id = 4;
+  string moderator_username = 5;
+  optional bool force_delete_on_conflict = 6;
+}
+
+message AccountRecoveryDecisionResponse {
+  SelfieAccountRecovery recovery = 1;
+}
+
+message AccountRecoveryDetails {
+  string user_id = 1;
+  string old_phone_number = 2;
+  string new_phone_number = 3;
+  .common.core.v1.Date birthdate = 4;
+  optional string processed_by = 5;
+  optional string liveness_check_video_url = 6;
+  repeated string recent_bereal_front_image_urls = 7;
+  repeated string live_frame_image_urls = 8;
+  optional string comment = 9;
+  optional string conflict_with_user_id = 10;
+  optional bool force_delete_on_conflict = 11;
+}
+
+message CancelAccountRecoveryRequest {
+  string recovery_id = 1;
+}
+
+message CancelAccountRecoveryResponse {
+  bool success = 1;
+}
+
+message ChangePhoneOwnerRequest {
+  string phone_verified_token = 1;
+  string phone_number = 2;
+}
+
+message ChangePhoneOwnerResponse {
+  string new_owner_user_id = 1;
+}
+
+message CheckEmailAvailabilityRequest {
+  string email = 1;
+}
+
+message CheckEmailAvailabilityResponse {
+  bool available = 1;
+}
+
+message CheckIdentityVerificationStatusRequest {
+  string selfie_verification_id = 1;
+}
+
+message CheckIdentityVerificationStatusResponse {
+  string selfie_verification_id = 1;
+  string phone_verification_id = 2;
+  SelfieStatus status = 3;
+}
+
+message CheckSelfieAccountRecoveryRequest {
+  optional string recovery_id = 1;
+  optional string old_phone_number = 2;
+  optional string new_phone_number = 3;
+}
+
+message CheckSelfieAccountRecoveryResponse {
+  SelfieAccountRecovery recovery = 1;
+}
+
+message CheckUsernameRequest {
+  string phone_verified_token = 1;
+  string username = 2;
+}
+
+message CheckUsernameResponse {
+  bool exists = 1;
+}
+
+message ConfirmEmailVerificationRequest {
+  string phone_verification_id = 1;
+  string phone_number = 2;
+  string user_id = 3;
+  string email_verification_id = 4;
+  string otp = 5;
+}
+
+message ConfirmEmailVerificationResponse {
+  bool valid = 1;
+}
+
+message CreateIdentityVerificationLiveVideoURLRequest {
+  string selfie_verification_id = 1;
+}
+
+message CreateIdentityVerificationLiveVideoURLResponse {
+  string upload_url = 1;
+  string url = 2;
+  google.protobuf.Timestamp expire_at = 3;
+  map<string, string> headers = 4;  // packed
+  string signature = 5;
+  string bucket = 6;
+  .public.models.v2.MediaType media_type = 7;
+}
+
+message CreateLiveVideoUploadUrlRequest {
+  string recovery_id = 1;
+}
+
+message CreateLiveVideoUploadUrlResponse {
+  string upload_url = 1;
+  string url = 2;
+  google.protobuf.Timestamp expire_at = 3;
+  map<string, string> headers = 4;
+  string signature = 5;
+  string bucket = 6;
+  .public.models.v2.MediaType media_type = 7;
+}
+
+message CreateSelfieAccountRecoveryRequest {
+  string old_phone_number = 1;
+  string new_phone_number = 2;
+  .common.core.v1.Date birthdate = 3;
+  string phone_verified_token = 4;
+}
+
+message CreateSelfieAccountRecoveryResponse {
+  SelfieAccountRecovery recovery = 1;
+  YotiSession yoti_session = 2;
+}
+
+message CreateSelfieIdentityVerificationRequest {
+  string phone_verified_token = 1;
+  string phone_verification_id = 2;
+  string user_id = 3;
+  string phone_number = 4;
+}
+
+message CreateSelfieIdentityVerificationResponse {
+  string selfie_verification_id = 1;
+  YotiSession yoti_session = 2;
+  SelfieStatus status = 3;
+}
+
+message FindAccountRecoveryByPhoneNumberRequest {
+  string phone_verified_token = 1;
+  string phone_number = 2;
+}
+
+message FindAccountRecoveryByPhoneNumberResponse {
+  bool has_recovery_ongoing = 1;
+  optional string recovery_id = 2;
+}
+
+message GetAppleMusicDeveloperTokenRequest {}  // empty message
+
+message GetAppleMusicDeveloperTokenResponse {
+  string token = 1;
+  google.protobuf.Timestamp issued_at = 2;
+  google.protobuf.Timestamp expires_at = 3;
+}
+
+message GetUserBasicInfoRequest {
+  string user_id = 1;
+  string phone_verified_token = 2;
+}
+
+message GetUserBasicInfoResponse {
+  string user_id = 1;
+  string fullname = 2;
+  string username = 3;
+  GetUserBasicInfoResponse_MediaResponse profile_picture = 4;
+  optional string masked_email = 5;
+  bool is_verified = 6;
+}
+
+message GetVerificationStatusRequest {}  // empty message
+
+message GetVerificationStatusResponse {
+  string email = 1;
+  EmailVerificationStatus status = 2;
+}
+
+message IdentityVerificationDetails {
+  string user_id = 1;
+  string phone_number = 2;
+  optional string processed_by = 3;
+  optional string liveness_check_video_url = 4;
+  repeated string recent_bereal_front_image_urls = 5;
+  repeated string live_frame_image_urls = 6;
+  optional string comment = 7;
+}
+
+message IssueTokenByPhoneNumberRequest {
+  IssueTokenByPhoneNumberRequest_FlowType flow = 1;
+  string phone_number = 2;
+  string phone_verified_token = 3;
+  string stable_device_id = 4;
+  string client_id = 5;
+  optional string phone_verification_id = 6;
+  optional string device_region = 7;
+  IssueTokenByPhoneNumberRequest_MethodOptions method_options = 8;
+}
+
+message IssueTokenByPhoneNumberResponse {
+  bool is_verification_required = 1;
+  string phone_verification_id = 2;
+  string user_id = 3;
+  TokenResponse token = 4;
+  repeated IssueTokenByPhoneNumberResponse_AdditionalStepType options = 5;
+  bool has_profile = 6;
+  optional string geo_country_code = 7;
+  SignupRequirements signup_requirements = 8;
+  repeated FriendRound friends = 9;
+}
+
+message LinkEmailRequest {
+  string email = 1;
+}
+
+message LinkEmailResponse {
+  LinkEmailResponse_Status status = 1;
+  string verification_id = 2;
+  int64 verification_expires_in = 3;
+}
+
+message ListAccountRecoveryRequest {
+  optional string cursor = 1;
+  SelfieAccountRecoveryStatus status = 2;
+  optional string user_id = 3;
+  optional string phone_number = 4;
+  optional string recovery_id = 5;
+  optional Order order = 6;
+}
+
+message ListAccountRecoveryResponse {
+  repeated SelfieAccountRecovery recoveries = 1;
+  optional string next_cursor = 2;
+}
+
+message RefreshTokenRequest {
+  string refresh_token = 1;
+  string client_id = 2;
+  string client_secret = 3;
+}
+
+message RefreshTokenResponse {
+  string token_type = 1;
+  string access_token = 2;
+  int64 expires_in = 3;  // seconds
+  optional string refresh_token = 4;
+  optional string scope = 5;
+}
+
+message RegisterPublicKeyRequest {
+  string request_id = 1;
+  string refresh_token = 2;
+  string key_id = 3;
+  string public_key = 4;
+  string client_id = 5;
+  string signature = 6;
+}
+
+message RegisterPublicKeyResponse {}  // empty message
+
+message SelfieAccountRecovery {
+  string recovery_id = 1;
+  SelfieAccountRecoveryStatus status = 2;
+  google.protobuf.Timestamp created_at = 3;
+  google.protobuf.Timestamp updated_at = 4;
+  optional bool is_liveness_check_passed = 5;
+  optional bool is_face_matched = 6;
+  optional bool is_human_review_needed = 7;
+  bool is_phone_number_changed = 8;
+  optional string more_info = 9;
+  AccountRecoveryDetails details = 10;
+  optional bool is_live_frames_check_passed = 11;
+}
+
+message SelfieIdentityVerification {
+  string selfie_verification_id = 1;
+  SelfieStatus status = 2;
+  google.protobuf.Timestamp created_at = 3;
+  google.protobuf.Timestamp updated_at = 4;
+  optional bool is_liveness_check_passed = 5;
+  optional bool is_face_matched = 6;
+  optional bool is_live_frames_check_passed = 7;
+  optional bool is_human_review_needed = 8;
+  optional string more_info = 9;
+  IdentityVerificationDetails details = 10;
+}
+
+message SendEmailVerificationRequest {
+  string phone_verification_id = 1;
+  string phone_number = 2;
+  string user_id = 3;
+}
+
+message SendEmailVerificationResponse {
+  string email_verification_id = 1;
+  int64 verification_expires_in = 2;
+  string masked_email = 3;
+}
+
+message SignInWithEmailRequest {
+  string email = 1;
+  string client_id = 2;
+}
+
+message SignInWithEmailResponse {
+  string verification_id = 1;
+  int64 verification_expires_in = 2;
+}
+
+message SignInWithPrivateKeyRequest {
+  string request_id = 1;
+  string user_id = 2;
+  string key_id = 3;
+  int64 timestamp = 4;
+  string signature = 5;
+}
+
+message SignInWithPrivateKeyResponse {
+  SignInWithPrivateKeyStatus status = 1;
+  optional string access_token = 2;
+  optional int64 expires_in = 3;
+  optional string token_type = 4;
+  optional string scope = 5;
+  optional string refresh_token = 6;
+}
+
+message SubmitIdentityVerificationLiveVideoRequest {
+  string selfie_verification_id = 1;
+  .public.models.v2.SignedMedia live_video = 2;
+}
+
+message SubmitIdentityVerificationLiveVideoResponse {}  // empty message
+
+message SubmitLiveVideoRequest {
+  string recovery_id = 1;
+  .public.models.v2.SignedMedia live_video = 2;
+}
+
+message SubmitLiveVideoResponse {
+  SelfieAccountRecovery recovery = 1;
+}
+
+message TokenResponse {
+  string token_type = 1;
+  string access_token = 2;
+  int64 expires_in = 3;  // seconds
+  optional string refresh_token = 4;
+  optional string scope = 5;
+}
+
+message VerifyEmailSignInRequest {
+  string verification_id = 1;
+  string otp = 2;
+}
+
+message VerifyEmailSignInResponse {
+  string access_token = 1;
+  int64 expires_in = 2;
+  string token_type = 3;
+  string scope = 4;
+  string refresh_token = 5;
+  string user_id = 6;
+}
+
+message VerifyLinkEmailRequest {
+  string verification_id = 1;
+  string otp = 2;
+}
+
+message VerifyLinkEmailResponse {}  // empty message
+
+message VerifyUserDateOfBirthRequest {
+  string phone_verification_id = 1;
+  string phone_number = 2;
+  string user_id = 3;
+  .common.core.v1.Date birthdate = 4;
+}
+
+message VerifyUserDateOfBirthResponse {
+  bool valid = 1;
+}
+
+message WarmUpTokenRequest {
+  string user_id = 1;
+}
+
+message WarmUpTokenResponse {}  // empty message
+
+message YotiSession {
+  string session_id = 1;
+  string session_token = 2;
+  int64 session_token_ttl = 3;
+}
+
+message BlockUnderAgeRequest {
+  string phone_number = 1;
+  string stable_device_id = 2;
+  string phone_verified_token = 3;
+  string date_of_birth = 4;
+  string geo_country_code = 5;
+}
+
+message BlockUnderAgeResponse {
+  google.protobuf.Timestamp phone_blocked_until = 1;
+  google.protobuf.Timestamp device_blocked_until = 2;
+}
+
+message CancelIdentityVerificationRequest {
+  string phone_verified_token = 1;
+  string phone_number = 2;
+  string selfie_verification_id = 3;
+}
+
+message CancelIdentityVerificationResponse {
+  bool success = 1;
+}
+
+message EmailSignupServiceCheckEmailAvailabilityRequest {
+  string email = 1;
+  string phone_verified_token = 2;
+}
+
+message EmailSignupServiceCheckEmailAvailabilityResponse {
+  bool available = 1;
+}
+
+message FindIdentityVerificationByPhoneNumberRequest {
+  string phone_verified_token = 1;
+  string phone_number = 2;
+}
+
+message FindIdentityVerificationByPhoneNumberResponse {
+  bool has_verification_ongoing = 1;
+  optional string selfie_verification_id = 2;
+}
+
+message GetUserBasicInfoResponse_MediaResponse {
+  string url = 1;
+  int64 width = 2;
+  int64 height = 3;
+}
+
+message SignupRequirements {
+  int32 minimum_signup_age = 1;
+  bool should_block_underage = 2;
+}
+
+message BasicFriendInfo {
+  string user_id = 1;
+  string username = 2;
+  string fullname = 3;
+  MediaResponse profile_picture = 4;
+  bool is_verified = 5;
+}
+
+message CheckFriendsRequest {
+  string phone_verified_token = 1;
+  string phone_verification_id = 2;
+  string phone_number = 3;
+  string user_id = 4;
+  repeated string selected_friends = 5;
+}
+
+message CheckFriendsResponse {
+  bool valid = 1;
+}
+
+message FriendRound {
+  repeated BasicFriendInfo friends = 1;
+}
+
+message IssueTokenByPhoneNumberRequest_MethodOptions {
+  bool friends_check_enabled = 1;
+}
+
+message MediaResponse {
+  string url = 1;
+  int64 width = 2;
+  int64 height = 3;
+}
+
+service AccountRecoveryService {
+  rpc AccountRecoveryDecision(AccountRecoveryDecisionRequest) returns (AccountRecoveryDecisionResponse);
+  rpc CancelAccountRecovery(CancelAccountRecoveryRequest) returns (CancelAccountRecoveryResponse);
+  rpc CheckSelfieAccountRecovery(CheckSelfieAccountRecoveryRequest) returns (CheckSelfieAccountRecoveryResponse);
+  rpc CreateLiveVideoUploadUrl(CreateLiveVideoUploadUrlRequest) returns (CreateLiveVideoUploadUrlResponse);
+  rpc CreateSelfieAccountRecovery(CreateSelfieAccountRecoveryRequest) returns (CreateSelfieAccountRecoveryResponse);
+  rpc FindAccountRecoveryByPhoneNumber(FindAccountRecoveryByPhoneNumberRequest) returns (FindAccountRecoveryByPhoneNumberResponse);
+  rpc ListAccountRecovery(ListAccountRecoveryRequest) returns (ListAccountRecoveryResponse);
+  rpc SubmitLiveVideo(SubmitLiveVideoRequest) returns (SubmitLiveVideoResponse);
+}
+
+service EmailSignInService {
+  rpc SignInWithEmail(SignInWithEmailRequest) returns (SignInWithEmailResponse);
+  rpc VerifyEmailSignIn(VerifyEmailSignInRequest) returns (VerifyEmailSignInResponse);
+}
+
+service EmailSignupService {
+  rpc CheckEmailAvailability(EmailSignupServiceCheckEmailAvailabilityRequest) returns (EmailSignupServiceCheckEmailAvailabilityResponse);
+}
+
+service EmailVerificationService {
+  rpc CheckEmailAvailability(CheckEmailAvailabilityRequest) returns (CheckEmailAvailabilityResponse);
+  rpc GetVerificationStatus(GetVerificationStatusRequest) returns (GetVerificationStatusResponse);
+  rpc LinkEmail(LinkEmailRequest) returns (LinkEmailResponse);
+  rpc VerifyLinkEmail(VerifyLinkEmailRequest) returns (VerifyLinkEmailResponse);
+}
+
+service IdentityVerificationService {
+  rpc CheckIdentityVerificationStatus(CheckIdentityVerificationStatusRequest) returns (CheckIdentityVerificationStatusResponse);
+  rpc CreateIdentityVerificationLiveVideoURL(CreateIdentityVerificationLiveVideoURLRequest) returns (CreateIdentityVerificationLiveVideoURLResponse);
+  rpc CreateSelfieIdentityVerification(CreateSelfieIdentityVerificationRequest) returns (CreateSelfieIdentityVerificationResponse);
+  rpc SubmitIdentityVerificationLiveVideo(SubmitIdentityVerificationLiveVideoRequest) returns (SubmitIdentityVerificationLiveVideoResponse);
+  rpc CancelIdentityVerification(CancelIdentityVerificationRequest) returns (CancelIdentityVerificationResponse);
+  rpc FindIdentityVerificationByPhoneNumber(FindIdentityVerificationByPhoneNumberRequest) returns (FindIdentityVerificationByPhoneNumberResponse);
+}
+
+service PhoneVerificationService {
+  rpc ConfirmEmailVerification(ConfirmEmailVerificationRequest) returns (ConfirmEmailVerificationResponse);
+  rpc IssueTokenByPhoneNumber(IssueTokenByPhoneNumberRequest) returns (IssueTokenByPhoneNumberResponse);
+  rpc SendEmailVerification(SendEmailVerificationRequest) returns (SendEmailVerificationResponse);
+  rpc VerifyUserDateOfBirth(VerifyUserDateOfBirthRequest) returns (VerifyUserDateOfBirthResponse);
+  rpc CheckFriends(CheckFriendsRequest) returns (CheckFriendsResponse);
+}
+
+service TokenService {
+  rpc GetAppleMusicDeveloperToken(GetAppleMusicDeveloperTokenRequest) returns (GetAppleMusicDeveloperTokenResponse);
+  rpc RefreshToken(RefreshTokenRequest) returns (RefreshTokenResponse);
+  rpc WarmUpToken(WarmUpTokenRequest) returns (WarmUpTokenResponse);
+}
+
+service UserKeyService {
+  rpc RegisterPublicKey(RegisterPublicKeyRequest) returns (RegisterPublicKeyResponse);
+  rpc SignInWithPrivateKey(SignInWithPrivateKeyRequest) returns (SignInWithPrivateKeyResponse);
+}
+
+service UserService {
+  rpc ChangePhoneOwner(ChangePhoneOwnerRequest) returns (ChangePhoneOwnerResponse);
+  rpc GetUserBasicInfo(GetUserBasicInfoRequest) returns (GetUserBasicInfoResponse);
+}
+
+service UserSignupService {
+  rpc CheckUsername(CheckUsernameRequest) returns (CheckUsernameResponse);
+  rpc BlockUnderAge(BlockUnderAgeRequest) returns (BlockUnderAgeResponse);
+}

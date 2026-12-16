@@ -1,0 +1,35 @@
+syntax = "proto3";
+
+package officialaccounts.settings.v1;
+
+
+option java_package = "com.bereal.ogma.officialaccounts.settings.v1";
+
+enum ProfileVisibility {
+  PROFILE_VISIBILITY_UNSPECIFIED = 0;
+  PROFILE_VISIBILITY_HIDDEN = 1;
+  PROFILE_VISIBILITY_PUBLIC = 2;
+}
+
+message GetOfficialAccountSettingsRequest {}  // empty message
+
+message GetOfficialAccountSettingsResponse {
+  OfficialAccountSettings settings = 1;
+}
+
+message OfficialAccountSettings {
+  ProfileVisibility profile_visibility = 1;
+}
+
+message UpdateOfficialAccountSettingsRequest {
+  ProfileVisibility profile_visibility = 1;
+}
+
+message UpdateOfficialAccountSettingsResponse {
+  OfficialAccountSettings settings = 1;
+}
+
+service OfficialAccountsSettingsService {
+  rpc GetOfficialAccountSettings(GetOfficialAccountSettingsRequest) returns (GetOfficialAccountSettingsResponse);
+  rpc UpdateOfficialAccountSettings(UpdateOfficialAccountSettingsRequest) returns (UpdateOfficialAccountSettingsResponse);
+}

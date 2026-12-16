@@ -1,0 +1,370 @@
+syntax = "proto3";
+
+package common.client.v1;
+
+
+option java_package = "com.bereal.ogma.common.client.v1";
+import "common/core/v1.proto";
+import "google/protobuf/duration.proto";
+import "google/protobuf/timestamp.proto";
+
+enum Event_TypeEnum {
+  TYPE_UNSPECIFIED = 0;
+  TYPE_CONCERT = 1;
+  TYPE_FESTIVAL = 2;
+  TYPE_SPORTS_MATCH = 3;
+  TYPE_OTHER = 4;
+}
+
+enum GraphType {
+  GRAPH_TYPE_UNSPECIFIED = 0;
+  GRAPH_TYPE_BLOCK = 2;
+  GRAPH_TYPE_FRIENDS = 13;
+  GRAPH_TYPE_FRIEND_REQUESTS = 16;
+}
+
+enum Member_Role {
+  ROLE_UNSPECIFIED = 0;
+  ROLE_MUSICIAN = 1;
+  ROLE_DANCER = 2;
+  ROLE_NORMAL = 3;
+  ROLE_BRAND = 4;
+}
+
+enum Post_Audience {
+  AUDIENCE_UNSPECIFIED = 0;
+  AUDIENCE_FANS = 1;
+  AUDIENCE_EVERYONE = 2;
+}
+
+enum Post_Origin {
+  ORIGIN_UNSPECIFIED = 0;
+  ORIGIN_OWN = 1;
+  ORIGIN_REPOST = 2;
+  ORIGIN_MEMORY_REPOST = 3;
+}
+
+enum Post_TypeEnum {
+  POST_TYPEENUM_TYPE_UNSPECIFIED = 0;
+  TYPE_DEFAULT = 1;
+  TYPE_BTS = 2;
+  TYPE_FREERIDE = 3;
+  TYPE_REALETTE = 4;
+  TYPE_DUAL_VIDEO = 5;
+  TYPE_CAMERA_ROLL = 6;
+  TYPE_CAMERA_ROLL_VIDEO = 7;
+  TYPE_SINGLE_PHOTO = 8;
+  TYPE_SINGLE_VIDEO = 9;
+  TYPE_BTS_ANY_SIDE = 10;
+}
+
+enum Post_Visibility {
+  VISIBILITY_UNSPECIFIED = 0;
+  VISIBILITY_PUBLIC = 1;
+  VISIBILITY_FRIENDS = 2;
+  VISIBILITY_FRIENDS_OF_FRIENDS = 3;
+  VISIBILITY_CHALLENGE = 4;
+}
+
+enum RelationshipStatus {
+  RELATIONSHIP_STATUS_UNSPECIFIED = 0;
+  RELATIONSHIP_STATUS_NONE = 1;
+  RELATIONSHIP_STATUS_FRIENDS = 2;
+  RELATIONSHIP_STATUS_ASKED = 3;
+  RELATIONSHIP_STATUS_FOLLOWING = 4;
+  RELATIONSHIP_STATUS_RECEIVED = 5;
+}
+
+enum ResolvedMedia_TypeEnum {
+  RESOLVEDMEDIA_TYPEENUM_TYPE_UNSPECIFIED = 0;
+  TYPE_IMAGE = 1;
+  TYPE_VIDEO = 2;
+}
+
+enum TagEntry_TypeEnum {
+  TAGENTRY_TYPEENUM_TYPE_UNSPECIFIED = 0;
+  TYPE_MENTION = 1;
+  TYPE_TAG = 2;
+  TYPE_URI = 3;
+}
+
+enum UserType {
+  USER_TYPE_UNSPECIFIED = 0;
+  USER_TYPE_USER = 1;
+  USER_TYPE_REAL_PERSON = 2;
+  USER_TYPE_REAL_BRAND = 3;
+}
+
+enum Venue_TypeEnum {
+  VENUE_TYPEENUM_TYPE_UNSPECIFIED = 0;
+  TYPE_STADIUM = 1;
+  TYPE_PARK = 2;
+  TYPE_GLOBAL = 3;
+}
+
+message AddOperation {
+  repeated FeedItem items = 1;
+}
+
+message CallToAction {
+  string url = 1;
+  string text = 2;
+  bool is_dismissible = 3;
+}
+
+message Caption {
+  string caption = 1;
+}
+
+message ClearOperation {}  // empty message
+
+message CommentEntry {
+  .common.core.v1.Id id = 1;
+  .common.core.v1.UserId user_id = 2;
+  string text = 3;
+  repeated TagEntry tags = 4;
+  google.protobuf.Timestamp posted_at = 5;
+  optional string parent_id = 6;
+}
+
+message CommentItem {
+  .common.core.v1.Id id = 1;
+}
+
+message DeleteOperation {
+  repeated FeedItem items = 1;
+}
+
+message Entities {
+  repeated User users = 1;
+  repeated Post posts = 2;
+  repeated Moment moments = 3;
+  repeated Event events = 4;
+}
+
+message Error {
+  int64 status_code = 1;
+  string message = 2;
+  int64 index = 3;
+}
+
+message Event {
+  .common.core.v1.Id id = 1;
+  Event_TypeEnum type = 2;
+  Venue venue = 3;
+  string display_name = 4;
+  EventProperties properties = 5;
+  google.protobuf.Timestamp start_at = 6;
+  google.protobuf.Timestamp end_at = 7;
+  repeated Member organizers = 8;
+  repeated Member sponsors = 9;
+  string cover_image_url = 10;
+  repeated .common.core.v1.UserId official_content_user_ids = 11;
+  string share_url = 12;
+  string name = 13;
+  .common.core.v1.Id parent_id = 14;
+  repeated .common.core.v1.Id child_ids = 15;
+}
+
+message EventItem {
+  .common.core.v1.Id id = 1;
+}
+
+message EventProperties {
+  repeated Member performers = 1;
+  repeated string music_genres = 2;
+}
+
+message FeedItem {
+  oneof item {
+    PostItem post = 1;
+    EventItem event = 2;
+    RealmojiItem realmoji = 3;
+    GroupablePostItem groupable_post = 4;
+  }
+}
+
+message FeedOperation {
+  oneof op {
+    AddOperation add = 1;
+    DeleteOperation delete = 2;
+    ClearOperation clear = 3;
+    TerminateOperation terminate = 4;
+  }
+}
+
+message GroupablePostItem {
+  .common.core.v1.Id id = 1;
+  string group_key = 2;
+  int64 sort_key = 3;
+}
+
+message Link {
+  string url = 1;
+  string display_url = 2;
+}
+
+message Location {
+  .common.core.v1.Address address = 1;
+  .common.core.v1.GeoPoint center = 2;
+}
+
+message Member {
+  string name = 1;
+  Member_Role role = 2;
+  .common.core.v1.UserId user_id = 3;
+  string image_url = 4;
+}
+
+message Moment {
+  .common.core.v1.Id id = 1;
+  string region = 2;
+  google.protobuf.Timestamp start_at = 3;
+  google.protobuf.Timestamp end_at = 4;
+  bool is_current = 5;
+}
+
+message PageMetadata {
+  bool max_reached = 1;
+  uint32 max = 2;
+}
+
+message ParentPostMetadata {
+  .common.core.v1.Id id = 1;
+  .common.core.v1.UserId user_id = 2;
+  google.protobuf.Timestamp taken_at = 3;
+}
+
+message PostItem {
+  .common.core.v1.Id id = 1;
+}
+
+message PostUpdate {
+  .common.core.v1.Id post_id = 1;
+  bool deleted = 2;
+  oneof update {
+    RealmojiEntry realmoji = 3;
+    CommentEntry comment = 4;
+    Post post = 5;
+  }
+}
+
+message RealmojiEntry {
+  .common.core.v1.Id id = 1;
+  .common.core.v1.UserId user_id = 2;
+  ResolvedMedia media = 3;
+  .common.core.v1.Emoji emoji = 4;
+  google.protobuf.Timestamp posted_at = 5;
+}
+
+message RealmojiItem {
+  RealmojiEntry realmoji = 1;
+  .common.core.v1.Id post_id = 2;
+}
+
+message ResolvedMedia {
+  string url = 1;
+  uint32 width = 2;
+  uint32 height = 3;
+  ResolvedMedia_TypeEnum type = 4;
+}
+
+message ScreenshotEntry {
+  .common.core.v1.Id id = 1;
+  .common.core.v1.UserId user_id = 2;
+  google.protobuf.Timestamp posted_at = 3;
+}
+
+message TagEntry {
+  .common.core.v1.UserId user_id = 1;
+  string replace_text = 2;
+  string search_text = 3;
+  int32 end_index = 4;
+  bool is_untagged = 5;
+  TagEntry_TypeEnum type = 6;
+  string uri = 7;
+}
+
+message TerminateOperation {}  // empty message
+
+message UnresolvedMedia {
+  string bucket = 1;
+  string path = 2;
+  uint32 width = 3;
+  uint32 height = 4;
+  ResolvedMedia_TypeEnum type = 5;
+}
+
+message User {
+  .common.core.v1.UserId id = 1;
+  UserType type = 2;
+  string username = 3;
+  string fullname = 4;
+  ResolvedMedia profile_picture = 5;
+  bool is_verified = 6;
+  string hashed_phone_number = 7;
+}
+
+message UserProfile {
+  .common.core.v1.UserId id = 1;
+  string biography = 2;
+  string location = 3;
+  repeated Link links = 4;
+  CallToAction call_to_action = 5;
+}
+
+message UserRelationship {
+  GraphType graph_type = 1;
+  .common.core.v1.UserId source_id = 2;
+  .common.core.v1.UserId target_id = 3;
+}
+
+message UserWithStatus {
+  User user = 1;
+  RelationshipStatus status = 2;
+  uint64 streak_count = 3;
+}
+
+message Venue {
+  .common.core.v1.Id id = 1;
+  Venue_TypeEnum type = 2;
+  string display_name = 3;
+  Location location = 4;
+}
+
+message Post {
+  .common.core.v1.Id id = 1;
+  .common.core.v1.UserId user_id = 2;
+  .common.core.v1.Id moment_id = 3;
+  ResolvedMedia primary = 4;
+  ResolvedMedia secondary = 5;
+  ResolvedMedia primary_media = 6;
+  .common.core.v1.GeoPoint location = 7;
+  .common.core.v1.Music music = 8;
+  repeated RealmojiEntry realmojis = 9;
+  repeated CommentEntry comments = 10;
+  repeated ScreenshotEntry screenshots = 11;
+  repeated TagEntry tags = 12;
+  Caption caption = 13;
+  uint32 retake_count = 14;
+  google.protobuf.Duration late_by = 15;
+  bool is_late = 16;
+  bool is_main = 17;
+  repeated Post_Visibility visibilities = 18;
+  Post_Origin origin = 19;
+  ParentPostMetadata parent_post_metadata = 20;
+  google.protobuf.Timestamp posted_at = 21;
+  google.protobuf.Timestamp taken_at = 22;
+  google.protobuf.Timestamp created_at = 23;
+  google.protobuf.Timestamp updated_at = 24;
+  uint32 unblur_count = 25;
+  Post_TypeEnum type = 26;
+  Post_Audience audience = 27;
+  google.protobuf.Timestamp realette_source_taken_at = 28;
+  .common.core.v1.GeoPoint realette_source_location = 29;
+  .common.core.v1.Id event_id = 30;
+  ResolvedMedia secondary_media = 31;
+  string overlay_text = 32;
+  string place_id = 33;
+  google.protobuf.Timestamp last_reposted_at = 34;
+}

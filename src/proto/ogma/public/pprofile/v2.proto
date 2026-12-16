@@ -1,0 +1,22 @@
+syntax = "proto3";
+
+package public.pprofile.v2;
+
+
+option java_package = "com.bereal.ogma.public_.pprofile.v2";
+import "public/models/v2.proto";
+
+message GetFriendsWhoFollowTargetRequest {
+  string target_id = 1;
+  .public.models.v2.KnownEntities known_entities = 2;
+}
+
+message GetFriendsWhoFollowTargetResponse {
+  repeated .public.models.v2.Relationship relationships = 1;
+  .public.models.v2.Entities entities = 2;
+  repeated .public.models.v2.Error errors = 3;
+}
+
+service PublicProfileService {
+  rpc GetFriendsWhoFollowTarget(GetFriendsWhoFollowTargetRequest) returns (GetFriendsWhoFollowTargetResponse);
+}

@@ -1,0 +1,24 @@
+syntax = "proto3";
+
+package relationship.frontend.v1;
+
+
+option java_package = "com.bereal.ogma.relationship.frontend.v1";
+import "common/client/v1.proto";
+import "common/core/v1.proto";
+
+message GetUserRelationshipsRequest {
+  repeated .common.core.v1.UserId user_ids = 1;
+  repeated .common.client.v1.GraphType graph_types = 2;
+}
+
+message GetUserRelationshipsResponse {
+  repeated .common.client.v1.UserRelationship relationships = 1;
+  .common.client.v1.Entities entities = 2;
+  .common.client.v1.PageMetadata page_metadata = 3;
+  repeated .common.client.v1.Error errors = 4;
+}
+
+service RelationshipService {
+  rpc GetUserRelationships(GetUserRelationshipsRequest) returns (GetUserRelationshipsResponse);
+}

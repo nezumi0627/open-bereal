@@ -1,0 +1,570 @@
+syntax = "proto3";
+
+package entity.post.v1;
+
+
+option java_package = "com.bereal.ogma.entity.post.v1";
+import "common/core/v1.proto";
+import "google/protobuf/duration.proto";
+import "google/protobuf/timestamp.proto";
+import "public/models/v2.proto";
+
+enum Audience {
+  AUDIENCE_UNSPECIFIED = 0;
+  AUDIENCE_FANS = 1;
+  AUDIENCE_EVERYONE = 2;
+}
+
+enum CommentEntry_Status {
+  STATUS_UNSPECIFIED = 0;
+  STATUS_PENDING = 1;
+  STATUS_APPROVED = 2;
+}
+
+enum Media_TypeEnum {
+  TYPE_UNSPECIFIED = 0;
+  TYPE_IMAGE = 1;
+  TYPE_VIDEO = 2;
+}
+
+enum OrderBy_Direction {
+  DIRECTION_UNSPECIFIED = 0;
+  DIRECTION_ASC = 1;
+  DIRECTION_DESC = 2;
+}
+
+enum OrderBy_Field {
+  FIELD_UNSPECIFIED = 0;
+  FIELD_ID = 1;
+  FIELD_CREATED_AT = 2;
+}
+
+enum TagEntry_TypeEnum {
+  TAGENTRY_TYPEENUM_TYPE_UNSPECIFIED = 0;
+  TYPE_MENTION = 1;
+  TYPE_TAG = 2;
+}
+
+enum Visibility {
+  VISIBILITY_UNSPECIFIED = 0;
+  VISIBILITY_PUBLIC = 1;
+  VISIBILITY_FRIENDS = 2;
+  VISIBILITY_FRIENDS_OF_FRIENDS = 3;
+}
+
+enum PostType {
+  POST_TYPE_UNSPECIFIED = 0;
+  POST_TYPE_EVENT = 1;
+  POST_TYPE_REAL = 2;
+  POST_TYPE_CHAT = 3;
+  POST_TYPE_DISCOVERY = 4;
+  POST_TYPE_STORY = 5;
+  POST_TYPE_POV = 6;
+}
+
+enum Post_Origin {
+  ORIGIN_UNSPECIFIED = 0;
+  ORIGIN_OWN = 1;
+  ORIGIN_REPOST = 2;
+  ORIGIN_MEMORY_REPOST = 3;
+}
+
+enum Post_TypeEnum {
+  POST_TYPEENUM_TYPE_UNSPECIFIED = 0;
+  TYPE_DEFAULT = 1;
+  TYPE_BTS = 2;
+  TYPE_FREERIDE = 3;
+  TYPE_REALETTE = 4;
+  TYPE_DUAL_VIDEO = 5;
+}
+
+message Caption {
+  string caption = 1;
+}
+
+message CommentEntry {
+  .common.core.v1.Id id = 1;
+  .common.core.v1.UserId user_id = 2;
+  string text = 3;
+  repeated TagEntry tags = 4;
+  google.protobuf.Timestamp posted_at = 5;
+  CommentEntry_Status status = 6;
+  DeletionData deletion = 7;
+  optional string parent_id = 8;
+}
+
+message CreatedAtCursor {
+  google.protobuf.Timestamp created_at = 1;
+}
+
+message DeleteUserDataRequest {
+  .common.core.v1.UserId user_id = 1;
+}
+
+message DeleteUserDataResponse {}  // empty message
+
+message DeletionData {
+  google.protobuf.Timestamp deleted_at = 1;
+  bool preserve_after_deletion = 2;
+}
+
+message GetCommentsByStatusRequest {
+  .common.core.v1.Id post_id = 1;
+  CommentEntry_Status status = 2;
+  .common.core.v1.PageCursor cursor = 3;
+  .common.core.v1.UserId user_id = 4;
+  int32 limit = 5;
+}
+
+message GetCommentsByStatusResponse {
+  repeated CommentEntry comments = 1;
+  .common.core.v1.NextCursors cursor = 2;
+}
+
+message GetPostsRequest {
+  repeated .common.core.v1.Id post_ids = 1;
+  PostType type = 2;
+  HydrateInteractions hydrate_interactions = 3;
+}
+
+message GetPostsResponse {
+  repeated Post posts = 1;
+}
+
+message GetUnifiedPostsOfUserRequest {
+  .common.core.v1.UserId user_id = 1;
+  string cursor = 2;
+  int64 limit = 3;
+  OrderBy order = 4;
+  GetUnifiedPostsOfUserRequest_FilterBy filter = 5;
+  HydratePaginatedInteractions hydrate_paginated_interactions = 6;
+  optional bool include_deleted = 7;
+  optional bool search_all = 8;
+}
+
+message GetUnifiedPostsOfUserRequest_FilterBy {
+  .common.core.v1.Id event_id = 1;
+  .common.core.v1.Id moment_id = 2;
+  optional PostType type = 3;
+  optional bool only_deleted = 4;
+  repeated .common.core.v1.Id moment_ids = 5;
+}
+
+message GetUnifiedPostsOfUserResponse {
+  repeated Post posts = 1;
+  string cursor = 2;
+  repeated PostWithInteractions posts_with_interactions = 3;
+}
+
+message GetUnifiedPostsRequest {
+  repeated .common.core.v1.Id post_ids = 1;
+  HydratePaginatedInteractions hydrate_paginated_interactions = 4;
+}
+
+message GetUnifiedPostsResponse {
+  repeated PostWithInteractions posts_with_interactions = 2;
+}
+
+message GetUserInteractionsRequest {
+  .common.core.v1.UserId user_id = 1;
+  HydrateInteractions hydrate_interactions = 2;
+  uint32 limit_per_interaction = 3;
+}
+
+message GetUserInteractionsResponse {
+  repeated GetUserInteractionsResponse_IdAndComment comments = 1;
+  repeated GetUserInteractionsResponse_IdAndRealmoji realmojis = 2;
+  repeated GetUserInteractionsResponse_IdAndTag tags = 3;
+}
+
+message GetUserInteractionsResponse_IdAndComment {
+  .common.core.v1.Id id = 1;
+  CommentEntry comment = 2;
+}
+
+message GetUserInteractionsResponse_IdAndRealmoji {
+  .common.core.v1.Id id = 1;
+  RealmojiEntry realmoji = 2;
+}
+
+message GetUserInteractionsResponse_IdAndTag {
+  .common.core.v1.Id id = 1;
+  TagEntry tag = 2;
+}
+
+message HydrateInteractions {
+  bool comments = 1;
+  bool tags = 2;
+  bool realmojis = 3;
+}
+
+message HydratePaginatedInteractions {
+  PaginationOptsInteractions realmojis = 1;
+  PaginationOptsInteractions comments = 2;
+  PaginationOptsInteractions tags = 3;
+  PaginationOptsInteractions screenshots = 4;
+}
+
+message IdCursor {
+  .common.core.v1.Id id = 1;
+}
+
+message InteractionCursors {
+  optional string realmojis = 1;
+  optional string comments = 2;
+  optional string tags = 3;
+  optional string screenshots = 4;
+}
+
+message ListCursor {
+  oneof data {
+    IdCursor id = 1;
+    CreatedAtCursor created_at = 2;
+    CreatedAtAndIdCursor created_at_and_id = 4;
+  }
+  google.protobuf.Timestamp generated_timestamp = 3;
+  optional bool has_no_more_items = 5;
+  optional .public.models.v2.CursorDirection direction = 6;
+}
+
+message Media {
+  string bucket = 1;
+  string path = 2;
+  uint32 width = 3;
+  uint32 height = 4;
+  Media_TypeEnum type = 5;
+}
+
+message OrderBy {
+  OrderBy_Field field = 1;
+  OrderBy_Direction direction = 2;
+}
+
+message PaginationOptsInteractions {
+  int64 limit = 1;
+  OrderBy order = 2;
+}
+
+message RealmojiEntry {
+  .common.core.v1.Id id = 1;
+  .common.core.v1.UserId user_id = 2;
+  Media media = 3;
+  .common.core.v1.Emoji emoji = 4;
+  google.protobuf.Timestamp posted_at = 5;
+}
+
+message ScreenshotEntry {
+  .common.core.v1.Id id = 1;
+  .common.core.v1.UserId user_id = 2;
+  google.protobuf.Timestamp posted_at = 3;
+}
+
+message TagEntry {
+  .common.core.v1.UserId user_id = 1;
+  string replace_text = 2;
+  string search_text = 3;
+  int32 end_index = 4;
+  bool is_untagged = 5;
+  TagEntry_TypeEnum type = 6;
+}
+
+message CreatePostRequest {
+  Post post = 1;
+}
+
+message CreatePostResponse {
+  .common.core.v1.Id post_id = 1;
+}
+
+message CreateUnifiedPostCommentRequest {
+  .common.core.v1.Id post_id = 1;
+  CommentEntry comment = 2;
+}
+
+message CreateUnifiedPostCommentResponse {
+  .common.core.v1.Id comment_id = 2;
+}
+
+message CreateUnifiedPostRealmojiRequest {
+  .common.core.v1.Id post_id = 1;
+  RealmojiEntry realmoji = 2;
+}
+
+message CreateUnifiedPostRealmojiResponse {
+  .common.core.v1.Id realmoji_id = 2;
+}
+
+message CreateUnifiedPostRequest {
+  Post post = 1;
+}
+
+message CreateUnifiedPostResponse {
+  .common.core.v1.Id post_id = 1;
+}
+
+message CreateUnifiedPostScreenshotRequest {
+  .common.core.v1.Id post_id = 1;
+  .common.core.v1.UserId user_id = 2;
+}
+
+message CreateUnifiedPostScreenshotResponse {
+  .common.core.v1.Id screenshot_id = 1;
+}
+
+message CreateUnifiedPostTagRequest {
+  .common.core.v1.Id post_id = 1;
+  TagEntry tag = 2;
+}
+
+message CreateUnifiedPostTagResponse {
+  .common.core.v1.Id tag_id = 2;
+}
+
+message CreatedAtAndIdCursor {
+  google.protobuf.Timestamp created_at = 1;
+  string id = 2;
+}
+
+message DeleteUnifiedPostCommentRequest {
+  .common.core.v1.Id post_id = 1;
+  .common.core.v1.Id comment_id = 2;
+  bool hard_delete = 3;
+  bool preserve_after_deletion = 4;
+}
+
+message DeleteUnifiedPostCommentResponse {}  // empty message
+
+message DeleteUnifiedPostRealmojiRequest {
+  .common.core.v1.Id post_id = 1;
+  .common.core.v1.Id realmoji_id = 2;
+}
+
+message DeleteUnifiedPostRealmojiResponse {}  // empty message
+
+message DeleteUnifiedPostRequest {
+  .common.core.v1.Id post_id = 1;
+  bool hard_delete = 2;
+  bool preserve_after_deletion = 3;
+}
+
+message DeleteUnifiedPostResponse {
+  google.protobuf.Timestamp deleted_at = 1;
+}
+
+message DeleteUnifiedPostTagRequest {
+  .common.core.v1.Id post_id = 1;
+  .common.core.v1.Id tag_id = 2;
+}
+
+message DeleteUnifiedPostTagResponse {}  // empty message
+
+message GetPostInteractionCountsRequest {
+  .common.core.v1.Id post_id = 1;
+  HydrateInteractions hydrate_interactions = 2;
+}
+
+message GetPostInteractionCountsResponse {
+  uint64 num_comments = 1;
+  uint64 num_tags = 2;
+  uint64 num_realmojis = 3;
+  uint64 num_pending_comments = 4;
+  uint64 num_approved_comments = 5;
+  uint64 num_shares = 6;
+  uint64 num_screenshots = 7;
+}
+
+message GetPostInteractionsRequest {
+  .common.core.v1.Id post_id = 1;
+  HydrateInteractions hydrate_interactions = 2;
+  .common.core.v1.UserId user_id = 3;
+}
+
+message GetPostInteractionsResponse {
+  repeated CommentEntry comments = 1;
+  repeated TagEntry tags = 2;
+  repeated RealmojiEntry realmojis = 3;
+}
+
+message GetPostRequest {
+  .common.core.v1.Id post_id = 1;
+  optional PostType type = 2;
+  HydrateInteractions hydrate_interactions = 3;
+}
+
+message GetPostResponse {
+  Post post = 1;
+}
+
+message GetUnifiedPostCommentsRequest {
+  .common.core.v1.Id post_id = 1;
+  string cursor = 2;
+  int64 limit = 3;
+  OrderBy order = 4;
+}
+
+message GetUnifiedPostCommentsResponse {
+  repeated CommentEntry comments = 1;
+  string cursor = 2;
+}
+
+message GetUnifiedPostRealmojisRequest {
+  .common.core.v1.Id post_id = 1;
+  string cursor = 2;
+  int64 limit = 3;
+  OrderBy order = 4;
+}
+
+message GetUnifiedPostRealmojisResponse {
+  repeated RealmojiEntry realmojis = 1;
+  string cursor = 2;
+}
+
+message GetUnifiedPostRequest {
+  .common.core.v1.Id post_id = 1;
+  HydratePaginatedInteractions hydrate_paginated_interactions = 4;
+}
+
+message GetUnifiedPostResponse {
+  Post post = 1;
+  InteractionCursors interactions_cursors = 2;
+}
+
+message GetUnifiedPostScreenshotsRequest {
+  .common.core.v1.Id post_id = 1;
+  string cursor = 2;
+  int64 limit = 3;
+  OrderBy order = 4;
+}
+
+message GetUnifiedPostScreenshotsResponse {
+  repeated ScreenshotEntry screenshots = 1;
+  string cursor = 2;
+}
+
+message GetUnifiedPostTagsRequest {
+  .common.core.v1.Id post_id = 1;
+  string cursor = 2;
+  int64 limit = 3;
+  OrderBy order = 4;
+}
+
+message GetUnifiedPostTagsResponse {
+  repeated TagEntry tags = 1;
+  string cursor = 2;
+}
+
+message ParentPostMetadata {
+  .common.core.v1.Id id = 1;
+  .common.core.v1.UserId user_id = 2;
+  google.protobuf.Timestamp taken_at = 3;
+}
+
+message Post {
+  .common.core.v1.Id id = 1;
+  .common.core.v1.UserId user_id = 2;
+  .common.core.v1.Id moment_id = 3;
+  Media primary = 4;
+  Media secondary = 5;
+  Media primary_media = 6;
+  .common.core.v1.GeoPoint location = 7;
+  .common.core.v1.Music music = 8;
+  repeated RealmojiEntry realmojis = 9;
+  repeated CommentEntry comments = 10;
+  repeated ScreenshotEntry screenshots = 11;
+  repeated TagEntry tags = 12;
+  Caption caption = 13;
+  uint32 retake_count = 14;
+  google.protobuf.Duration late_by = 15;
+  bool is_late = 16;
+  bool is_main = 17;
+  repeated Visibility visibilities = 18;
+  Post_Origin origin = 19;
+  ParentPostMetadata parent_post_metadata = 20;
+  google.protobuf.Timestamp posted_at = 21;
+  google.protobuf.Timestamp taken_at = 22;
+  google.protobuf.Timestamp created_at = 23;
+  google.protobuf.Timestamp updated_at = 24;
+  uint32 unblur_count = 25;
+  Post_TypeEnum type = 26;
+  Audience audience = 27;
+  google.protobuf.Timestamp realette_source_taken_at = 28;
+  .common.core.v1.GeoPoint realette_source_location = 29;
+  .common.core.v1.Id event_id = 30;
+  PostType post_type = 31;
+  DeletionData deletion = 32;
+  Media secondary_media = 33;
+  string overlay_text = 34;
+}
+
+message PostWithInteractions {
+  Post post = 1;
+  InteractionCursors interactions_cursors = 2;
+}
+
+message RestoreUnifiedPostCommentRequest {
+  .common.core.v1.Id post_id = 1;
+  .common.core.v1.Id comment_id = 2;
+}
+
+message RestoreUnifiedPostCommentResponse {}  // empty message
+
+message RestoreUnifiedPostRequest {
+  .common.core.v1.Id post_id = 1;
+}
+
+message RestoreUnifiedPostResponse {}  // empty message
+
+message UpdateUnifiedPostRequest {
+  .common.core.v1.Id post_id = 1;
+  UpdateUnifiedPostRequest_Update update = 2;
+  UpdateUnifiedPostRequest_Clear clear = 3;
+}
+
+message UpdateUnifiedPostRequest_Clear {
+  bool bts_media = 1;
+  bool music = 2;
+  bool location = 3;
+}
+
+message UpdateUnifiedPostRequest_Update {
+  Caption caption = 1;
+  optional Visibility visibilities = 2;
+  optional Audience audience = 3;
+  optional bool is_main = 4;
+  .public.models.v2.GeoPoint location = 5;
+}
+
+message UpdateUnifiedPostResponse {
+  google.protobuf.Timestamp updated_at = 1;
+}
+
+service PostService {
+  rpc GetCommentsByStatus(GetCommentsByStatusRequest) returns (GetCommentsByStatusResponse);
+  rpc GetPost(GetPostRequest) returns (GetPostResponse);
+  rpc GetPostInteractionCounts(GetPostInteractionCountsRequest) returns (GetPostInteractionCountsResponse);
+  rpc GetPostInteractions(GetPostInteractionsRequest) returns (GetPostInteractionsResponse);
+  rpc GetPosts(GetPostsRequest) returns (GetPostsResponse);
+  rpc GetUserInteractions(GetUserInteractionsRequest) returns (GetUserInteractionsResponse);
+}
+
+service UnifiedPostService {
+  rpc CreateUnifiedPost(CreateUnifiedPostRequest) returns (CreateUnifiedPostResponse);
+  rpc CreateUnifiedPostComment(CreateUnifiedPostCommentRequest) returns (CreateUnifiedPostCommentResponse);
+  rpc CreateUnifiedPostRealmoji(CreateUnifiedPostRealmojiRequest) returns (CreateUnifiedPostRealmojiResponse);
+  rpc CreateUnifiedPostScreenshot(CreateUnifiedPostScreenshotRequest) returns (CreateUnifiedPostScreenshotResponse);
+  rpc CreateUnifiedPostTag(CreateUnifiedPostTagRequest) returns (CreateUnifiedPostTagResponse);
+  rpc DeleteUnifiedPost(DeleteUnifiedPostRequest) returns (DeleteUnifiedPostResponse);
+  rpc DeleteUnifiedPostComment(DeleteUnifiedPostCommentRequest) returns (DeleteUnifiedPostCommentResponse);
+  rpc DeleteUnifiedPostRealmoji(DeleteUnifiedPostRealmojiRequest) returns (DeleteUnifiedPostRealmojiResponse);
+  rpc DeleteUnifiedPostTag(DeleteUnifiedPostTagRequest) returns (DeleteUnifiedPostTagResponse);
+  rpc DeleteUserData(DeleteUserDataRequest) returns (DeleteUserDataResponse);
+  rpc GetUnifiedPost(GetUnifiedPostRequest) returns (GetUnifiedPostResponse);
+  rpc GetUnifiedPostComments(GetUnifiedPostCommentsRequest) returns (GetUnifiedPostCommentsResponse);
+  rpc GetUnifiedPostRealmojis(GetUnifiedPostRealmojisRequest) returns (GetUnifiedPostRealmojisResponse);
+  rpc GetUnifiedPostScreenshots(GetUnifiedPostScreenshotsRequest) returns (GetUnifiedPostScreenshotsResponse);
+  rpc GetUnifiedPostTags(GetUnifiedPostTagsRequest) returns (GetUnifiedPostTagsResponse);
+  rpc GetUnifiedPosts(GetUnifiedPostsRequest) returns (GetUnifiedPostsResponse);
+  rpc GetUnifiedPostsOfUser(GetUnifiedPostsOfUserRequest) returns (GetUnifiedPostsOfUserResponse);
+  rpc RestoreUnifiedPost(RestoreUnifiedPostRequest) returns (RestoreUnifiedPostResponse);
+  rpc UpdateUnifiedPost(UpdateUnifiedPostRequest) returns (UpdateUnifiedPostResponse);
+}

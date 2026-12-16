@@ -1,0 +1,48 @@
+{
+  "dependencies": {
+    "protobufjs": "^8.8.1",
+    "puppeteer-core": "23"
+  },
+  "description": "Unofficial BeReal API client library (TypeScript, Bun/Node). iOS headers, phone OTP login, full REST + ogma gRPC endpoint coverage.",
+  "devDependencies": {
+    "@biomejs/biome": "^2.6.11",
+    "@types/node": "^26.6.12",
+    "typescript": "^5.9.3"
+  },
+  "engines": {
+    "bun": ">=1.0.0",
+    "node": ">=20.0.0"
+  },
+  "exports": {
+    ".": {
+      "import": "./dist/index.js",
+      "types": "./dist/index.d.ts"
+    },
+    "./internal": {
+      "import": "./dist/internal.js",
+      "types": "./dist/internal.d.ts"
+    },
+    "./package.json": "./package.json"
+  },
+  "files": [
+    "dist"
+  ],
+  "license": "MIT",
+  "main": "./dist/index.js",
+  "name": "@nezumi0627/open-bereal",
+  "scripts": {
+    "build": "rm -rf dist && tsc -p tsconfig.build.json && cp -r src/proto dist/proto",
+    "format": "biome check --write src/ tests/ examples/",
+    "format:check": "biome check src/ tests/ examples/",
+    "lint": "biome check src/ tests/ examples/",
+    "login": "bun examples/login.ts",
+    "pack:dry": "npm pack --dry-run",
+    "test": "bun test tests/signature.test.ts tests/session.test.ts tests/errors.test.ts tests/http.test.ts tests/client.test.ts tests/proto.test.ts tests/secrets.test.ts",
+    "test:live": "bun test-all.ts",
+    "typecheck": "tsc --noEmit -p tsconfig.json"
+  },
+  "sideEffects": false,
+  "type": "module",
+  "types": "./dist/index.d.ts",
+  "version": "0.1.0"
+}

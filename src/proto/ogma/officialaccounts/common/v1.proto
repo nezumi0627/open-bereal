@@ -1,0 +1,64 @@
+syntax = "proto3";
+
+package officialaccounts.common.v1;
+
+
+option java_package = "com.bereal.ogma.officialaccounts.common.v1";
+import "common/core/v1.proto";
+import "google/protobuf/timestamp.proto";
+
+enum FanStatus {
+  FAN_STATUS_UNSPECIFIED = 0;
+  FAN_STATUS_NONE = 1;
+  FAN_STATUS_REALFAN = 2;
+}
+
+enum OfficialAccountType {
+  OFFICIAL_ACCOUNT_TYPE_UNSPECIFIED = 0;
+  OFFICIAL_ACCOUNT_TYPE_CELEBRITY = 1;
+  OFFICIAL_ACCOUNT_TYPE_BRAND = 2;
+}
+
+enum RecoAlgo {
+  RECO_ALGO_UNSPECIFIED = 0;
+  RECO_ALGO_TOP_SAME_COUNTRY = 1;
+  RECO_ALGO_TOP_MUTUAL_FOLLOWS = 2;
+  RECO_ALGO_TOP_MUTUAL_NEW_OAS = 3;
+  RECO_ALGO_CUSTOM_8_SLOTS = 4;
+  RECO_ALGO_TOP_GLOBAL = 5;
+  RECO_ALGO_CONTROL = 6;
+  RECO_ALGO_RANDOMIZED = 7;
+  RECO_ALGO_FATIGUE_DOWN_RANKED = 8;
+}
+
+message Avatar {
+  string url = 1;
+  int32 height = 2;
+  int32 width = 3;
+}
+
+message OfficialAccount {
+  .common.core.v1.UserId user_id = 1;
+  string username = 2;
+  string full_name = 3;
+  Avatar avatar = 4;
+  OfficialAccountType account_type = 5;
+}
+
+message RecommendationOverride {
+  .common.core.v1.UserId user_id = 1;
+  string country_code = 2;
+  int64 priority = 3;
+  google.protobuf.Timestamp start_at = 4;
+  google.protobuf.Timestamp end_at = 5;
+  .common.core.v1.UserId created_by = 6;
+  .common.core.v1.UserId updated_by = 7;
+  google.protobuf.Timestamp created_at = 8;
+  google.protobuf.Timestamp updated_at = 9;
+}
+
+message RecommendationSortEntry {
+  string username = 1;
+  string country_code = 2;
+  int32 rank = 3;
+}

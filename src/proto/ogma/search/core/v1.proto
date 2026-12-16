@@ -1,0 +1,15 @@
+syntax = "proto3";
+
+package search.core.v1;
+
+
+option java_package = "com.bereal.ogma.search.core.v1";
+import "common/core/v1.proto";
+import "entity/user/v1.proto";
+
+message SearchUser {
+  .common.core.v1.UserId user_id = 1;
+  string username = 2;
+  string fullname = 3;
+  .entity.user.v1.Type user_type = 4;
+}

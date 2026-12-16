@@ -1,0 +1,227 @@
+syntax = "proto3";
+
+package event.frontend.v1;
+
+
+option java_package = "com.bereal.ogma.event.frontend.v1";
+import "common/client/v1.proto";
+import "common/core/v1.proto";
+import "event/common/v1.proto";
+import "google/protobuf/timestamp.proto";
+
+enum JoinStatus {
+  JOIN_STATUS_UNSPECIFIED = 0;
+  JOIN_STATUS_NOT_JOINED = 1;
+  JOIN_STATUS_JOINED = 2;
+  JOIN_STATUS_VIP = 3;
+}
+
+enum TriggerNotificationRequest_TypeEnum {
+  TYPE_UNSPECIFIED = 0;
+  TYPE_ANNOUNCE = 1;
+  TYPE_START = 2;
+  TYPE_MOMENT = 3;
+}
+
+message CreatePostRequest {
+  .common.core.v1.Id event_id = 1;
+  google.protobuf.Timestamp taken_at = 2;
+  .common.client.v1.Post_TypeEnum type = 3;
+  .common.client.v1.UnresolvedMedia front_camera = 4;
+  .common.client.v1.UnresolvedMedia back_camera = 6;
+  .common.client.v1.UnresolvedMedia bts = 8;
+  repeated .common.client.v1.Post_Visibility visibilities = 9;
+  .common.core.v1.GeoPoint location = 10;
+  .common.core.v1.Music music = 11;
+  .common.client.v1.Post_Audience audience = 12;
+  uint32 retake_count = 13;
+}
+
+message CreatePostResponse {
+  .common.core.v1.Id post_id = 1;
+  .event.common.v1.PresentStatus present_status = 2;
+}
+
+message DeletePostRequest {
+  .common.core.v1.Id post_id = 1;
+}
+
+message DeletePostResponse {}  // empty message
+
+message GetAllEventsRequest {
+  .common.core.v1.Cursor cursor = 1;
+  uint64 page_size = 2;
+}
+
+message GetAllEventsResponse {
+  repeated .common.client.v1.FeedOperation operations = 1;
+  .common.core.v1.NextCursors cursor = 2;
+  .common.client.v1.Entities entities = 3;
+}
+
+message GetEveryoneFeedRequest {
+  .common.core.v1.Id event_id = 1;
+  .common.core.v1.Cursor cursor = 2;
+  uint64 page_size = 3;
+}
+
+message GetEveryoneFeedResponse {
+  repeated .common.client.v1.FeedOperation operations = 1;
+  .common.core.v1.NextCursors cursor = 2;
+  .common.client.v1.Entities entities = 3;
+}
+
+message GetOfficialFeedRequest {
+  .common.core.v1.Id event_id = 1;
+  .common.core.v1.Cursor cursor = 2;
+  uint64 page_size = 3;
+}
+
+message GetOfficialFeedResponse {
+  repeated .common.client.v1.FeedOperation operations = 1;
+  .common.core.v1.NextCursors cursor = 2;
+  .common.client.v1.Entities entities = 3;
+}
+
+message GetOffsiteFeedRequest {
+  .common.core.v1.Id event_id = 1;
+  .common.core.v1.Cursor cursor = 2;
+  uint64 page_size = 3;
+}
+
+message GetOffsiteFeedResponse {
+  repeated .common.client.v1.FeedOperation operations = 1;
+  .common.core.v1.NextCursors cursor = 2;
+  .common.client.v1.Entities entities = 3;
+}
+
+message GetOnsiteFeedRequest {
+  .common.core.v1.Id event_id = 1;
+  .common.core.v1.Cursor cursor = 2;
+  uint64 page_size = 3;
+}
+
+message GetOnsiteFeedResponse {
+  repeated .common.client.v1.FeedOperation operations = 1;
+  .common.core.v1.NextCursors cursor = 2;
+  .common.client.v1.Entities entities = 3;
+}
+
+message GetOwnAndFriendsFeedRequest {
+  .common.core.v1.Id event_id = 1;
+  .common.core.v1.Cursor cursor = 2;
+  uint64 page_size = 3;
+}
+
+message GetOwnAndFriendsFeedResponse {
+  repeated .common.client.v1.FeedOperation operations = 1;
+  .common.core.v1.NextCursors cursor = 2;
+  .common.client.v1.Entities entities = 3;
+}
+
+message RecapVideo {
+  string url = 1;
+  double duration_secs = 2;
+  string thumbnail_image_url = 3;
+  string title = 4;
+}
+
+message TriggerNotificationRequest {
+  .common.core.v1.Id event_id = 1;
+  TriggerNotificationRequest_TypeEnum type = 2;
+}
+
+message TriggerNotificationResponse {}  // empty message
+
+message CreateEventRequest {
+  .common.client.v1.Event event = 1;
+}
+
+message CreateEventResponse {
+  .common.client.v1.Event event = 2;
+}
+
+message DeleteEventRequest {
+  .common.core.v1.Id event_id = 1;
+}
+
+message DeleteEventResponse {}  // empty message
+
+message GetMainEventViewRequest {
+  .common.core.v1.Id event_id = 1;
+  .common.core.v1.Cursor initial_official_cursor = 2;
+  .common.core.v1.Cursor initial_self_and_friends_cursor = 3;
+  .common.core.v1.Cursor initial_onsite_cursor = 4;
+  .common.core.v1.Cursor initial_offsite_cursor = 5;
+  string event_name = 6;
+}
+
+message GetMainEventViewResponse {
+  .common.client.v1.Event event = 1;
+  repeated .common.client.v1.FeedOperation official_ops = 2;
+  .common.core.v1.NextCursors official_cursors = 3;
+  repeated .common.client.v1.FeedOperation self_and_friends_ids = 4;
+  .common.core.v1.NextCursors self_and_friends_cursors = 5;
+  repeated .common.client.v1.FeedOperation onsite_ids = 6;
+  .common.core.v1.NextCursors onsite_cursors = 7;
+  repeated .common.client.v1.FeedOperation offsite_ids = 8;
+  .common.core.v1.NextCursors offsite_cursors = 9;
+  .common.client.v1.Entities entities = 10;
+  JoinStatus join_status = 11;
+  .event.common.v1.PresentStatus present_status = 12;
+  RecapVideo recap_video = 13;
+  uint32 remaining_allowed_posts = 14;
+  uint32 total_allowed_posts = 15;
+}
+
+message JoinEventRequest {
+  .common.core.v1.Id event_id = 1;
+}
+
+message JoinEventResponse {}  // empty message
+
+message LeaveEventRequest {
+  .common.core.v1.Id event_id = 1;
+}
+
+message LeaveEventResponse {}  // empty message
+
+message UpdateEventLocationRequest {
+  .common.core.v1.Id event_id = 1;
+  repeated .common.core.v1.GeoPoint locations = 2;
+}
+
+message UpdateEventLocationResponse {}  // empty message
+
+service EventAdminService {
+  rpc CreateEvent(CreateEventRequest) returns (CreateEventResponse);
+  rpc DeleteEvent(DeleteEventRequest) returns (DeleteEventResponse);
+  rpc TriggerNotification(TriggerNotificationRequest) returns (TriggerNotificationResponse);
+}
+
+service EventFeedService {
+  rpc GetEveryoneFeed(GetEveryoneFeedRequest) returns (GetEveryoneFeedResponse);
+  rpc GetOfficialFeed(GetOfficialFeedRequest) returns (GetOfficialFeedResponse);
+  rpc GetOffsiteFeed(GetOffsiteFeedRequest) returns (GetOffsiteFeedResponse);
+  rpc GetOnsiteFeed(GetOnsiteFeedRequest) returns (GetOnsiteFeedResponse);
+  rpc GetOwnAndFriendsFeed(GetOwnAndFriendsFeedRequest) returns (GetOwnAndFriendsFeedResponse);
+}
+
+service EventMembershipService {
+  rpc JoinEvent(JoinEventRequest) returns (JoinEventResponse);
+  rpc LeaveEvent(LeaveEventRequest) returns (LeaveEventResponse);
+  rpc UpdateEventLocation(UpdateEventLocationRequest) returns (UpdateEventLocationResponse);
+}
+
+service EventPostService {
+  rpc CreatePost(CreatePostRequest) returns (CreatePostResponse);
+  rpc DeletePost(DeletePostRequest) returns (DeletePostResponse);
+}
+
+service EventSearchService {
+  rpc GetAllEvents(GetAllEventsRequest) returns (GetAllEventsResponse);
+}
+
+service EventViewService {
+  rpc GetMainEventView(GetMainEventViewRequest) returns (GetMainEventViewResponse);
+}

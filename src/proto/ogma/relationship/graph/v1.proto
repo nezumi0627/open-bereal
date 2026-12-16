@@ -1,0 +1,257 @@
+syntax = "proto3";
+
+package relationship.graph.v1;
+
+
+option java_package = "com.bereal.ogma.relationship.graph.v1";
+import "google/protobuf/timestamp.proto";
+
+enum EdgeState {
+  EDGE_STATE_UNSPECIFIED = 0;
+  EDGE_STATE_ACTIVE = 1;
+  EDGE_STATE_ARCHIVED = 2;
+  EDGE_STATE_REMOVED = 3;
+}
+
+enum EdgeType {
+  EDGE_TYPE_UNSPECIFIED = 0;
+  EDGE_TYPE_FORWARD = 1;
+  EDGE_TYPE_REVERSE = 2;
+  EDGE_TYPE_ALL = 3;
+}
+
+enum ListEdgesRequest_Direction {
+  DIRECTION_UNSPECIFIED = 0;
+  DIRECTION_ASC = 1;
+  DIRECTION_DESC = 2;
+}
+
+enum ListEdgesRequest_Field {
+  FIELD_UNSPECIFIED = 0;
+  FIELD_DESTINATION_ID = 1;
+  FIELD_CREATED_AT = 2;
+}
+
+enum GraphType {
+  GRAPH_TYPE_UNSPECIFIED = 0;
+  GRAPH_TYPE_FOLLOW = 1;
+  GRAPH_TYPE_BLOCK = 2;
+  GRAPH_TYPE_USER_LINK = 3;
+  GRAPH_TYPE_OA_POST_NOTIFICATIONS = 4;
+  GRAPH_TYPE_REAL_FAN = 5;
+  GRAPH_TYPE_EVENT_TARGETED = 6;
+  GRAPH_TYPE_EVENT_ONSITE = 7;
+  GRAPH_TYPE_EVENT_POSTS_ONSITE = 8;
+  GRAPH_TYPE_EVENT_POSTS_OFFSITE = 9;
+  GRAPH_TYPE_EVENT_JOINED = 10;
+  GRAPH_TYPE_EVENT_USER_POSTS = 11;
+  GRAPH_TYPE_EVENT_POSTS_VIP = 12;
+  GRAPH_TYPE_FRIENDS = 13;
+  GRAPH_TYPE_ADDRESS_BOOK = 14;
+  GRAPH_TYPE_FRIEND_REQUESTS = 16;
+  GRAPH_TYPE_HIDDEN_SUGGESTIONS = 17;
+  GRAPH_TYPE_HIDDEN_USER = 18;
+  GRAPH_TYPE_LOAD_TEST = 9999;
+}
+
+message AddEdgeAndInverseRequest {
+  GraphType graph_id = 1;
+  string source_id = 2;
+  string destination_id = 3;
+}
+
+message AddEdgeAndInverseResponse {}  // empty message
+
+message AdminAddEdgeAndInverseRequest {
+  GraphType graph_id = 1;
+  string source_id = 2;
+  string destination_id = 3;
+  google.protobuf.Timestamp created_at = 4;
+}
+
+message AdminAddEdgeAndInverseResponse {}  // empty message
+
+message AsyncRemoveVertexRequest {
+  GraphType graph_id = 1;
+  string vertex_id = 2;
+}
+
+message AsyncRemoveVertexResponse {}  // empty message
+
+message CreatedAtCursor {
+  google.protobuf.Timestamp created_at = 1;
+}
+
+message DestinationIdCursor {
+  string destination_id = 1;
+}
+
+message Edge {
+  string source_id = 1;
+  string destination_id = 2;
+  bool is_inverse = 3;
+}
+
+message EstimateMutualFriendsRequest {
+  string user_id = 1;
+  repeated string other_user_ids = 2;
+}
+
+message EstimateMutualFriendsResponse {
+  map<string, MutualFriendsEstimate> estimates = 1;
+}
+
+message GetEdgeRequest {
+  GraphType graph_id = 1;
+  string source_id = 2;
+  string destination_id = 3;
+  bool is_inverse = 4;
+}
+
+message GetEdgeResponse {
+  GraphEdge edge = 1;
+}
+
+message GetEdgesRequest {
+  GraphType graph_id = 1;
+  repeated Edge edges = 2;
+}
+
+message GetEdgesResponse {
+  repeated GraphEdge edges = 1;
+}
+
+message GetFoFIDsRequest {
+  string user_id = 1;
+}
+
+message GetFoFIDsResponse {
+  repeated string user_ids = 1;
+}
+
+message GetFriendIDsRequest {
+  string user_id = 1;
+}
+
+message GetFriendIDsResponse {
+  repeated string user_ids = 1;
+}
+
+message ListEdgesBatchRequest {
+  repeated ListEdgesRequest list_edges_requests = 1;
+}
+
+message ListEdgesBatchResponse {
+  repeated ListEdgesResponse list_edges_responses = 1;
+}
+
+message ListEdgesCursor {
+  oneof data {
+    DestinationIdCursor destination_id = 1;
+    CreatedAtCursor created_at = 2;
+  }
+  google.protobuf.Timestamp generated_timestamp = 3;
+}
+
+message ListEdgesRequest {
+  GraphType graph_id = 1;
+  string source_id = 2;
+  string cursor = 3;
+  int64 limit = 4;
+  bool is_inverse = 5;
+  ListEdgesRequest_Field order_by_field = 6;
+  ListEdgesRequest_Direction order_by_direction = 7;
+  EdgeType filter_by_type = 8;
+  repeated EdgeState filter_by_state = 9;
+}
+
+message ListEdgesResponse {
+  repeated GraphEdge edges = 1;
+  string cursor = 2;
+}
+
+message MutualFriendsEstimate {
+  int64 estimated_count = 1;
+  repeated string sample_user_ids = 2;
+}
+
+message RemoveEdgeAndInverseRequest {
+  GraphType graph_id = 1;
+  string source_id = 2;
+  string destination_id = 3;
+}
+
+message RemoveEdgeAndInverseResponse {}  // empty message
+
+message RemoveInverseEdgeRequest {
+  GraphType graph_id = 1;
+  string source_id = 2;
+  string destination_id = 3;
+}
+
+message RemoveInverseEdgeResponse {}  // empty message
+
+message SetEdgeStateRequest {
+  GraphType graph_id = 1;
+  string source_id = 2;
+  string destination_id = 3;
+  bool is_inverse = 4;
+  EdgeState state = 5;
+  google.protobuf.Timestamp updated_at = 6;
+  SetEdgeStateRequest_Increments increments = 7;
+}
+
+message SetEdgeStateRequest_Increments {
+  int64 outgoing = 1;
+  int64 incoming = 2;
+}
+
+message SetEdgeStateResponse {}  // empty message
+
+message VertexCountRequest {
+  GraphType graph_id = 1;
+  string vertex_id = 2;
+  bool is_inverse = 3;
+  EdgeType edge_type = 4;
+}
+
+message VertexCountResponse {
+  int64 count = 1;
+}
+
+message GraphEdge {
+  GraphType graph_id = 1;
+  string source_id = 2;
+  string destination_id = 3;
+  bool is_inverse = 4;
+  bytes sort_index = 5;
+  google.protobuf.Timestamp created_at = 6;
+  google.protobuf.Timestamp updated_at = 7;
+  string metadata = 8;
+  EdgeState state = 9;
+}
+
+message GraphVertex {
+  GraphType graph_id = 1;
+  string id = 2;
+  int64 count = 3;
+  google.protobuf.Timestamp created_at = 4;
+  google.protobuf.Timestamp updated_at = 5;
+}
+
+service RelationshipService {
+  rpc AddEdgeAndInverse(AddEdgeAndInverseRequest) returns (AddEdgeAndInverseResponse);
+  rpc AdminAddEdgeAndInverse(AdminAddEdgeAndInverseRequest) returns (AdminAddEdgeAndInverseResponse);
+  rpc AsyncRemoveVertex(AsyncRemoveVertexRequest) returns (AsyncRemoveVertexResponse);
+  rpc EstimateMutualFriends(EstimateMutualFriendsRequest) returns (EstimateMutualFriendsResponse);
+  rpc GetEdge(GetEdgeRequest) returns (GetEdgeResponse);
+  rpc GetEdges(GetEdgesRequest) returns (GetEdgesResponse);
+  rpc GetFoFIDs(GetFoFIDsRequest) returns (GetFoFIDsResponse);
+  rpc GetFriendIDs(GetFriendIDsRequest) returns (GetFriendIDsResponse);
+  rpc ListEdges(ListEdgesRequest) returns (ListEdgesResponse);
+  rpc ListEdgesBatch(ListEdgesBatchRequest) returns (ListEdgesBatchResponse);
+  rpc RemoveEdgeAndInverse(RemoveEdgeAndInverseRequest) returns (RemoveEdgeAndInverseResponse);
+  rpc RemoveInverseEdge(RemoveInverseEdgeRequest) returns (RemoveInverseEdgeResponse);
+  rpc SetEdgeState(SetEdgeStateRequest) returns (SetEdgeStateResponse);
+  rpc VertexCount(VertexCountRequest) returns (VertexCountResponse);
+}

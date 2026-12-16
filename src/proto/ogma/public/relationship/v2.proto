@@ -1,0 +1,487 @@
+syntax = "proto3";
+
+package public.relationship.v2;
+
+
+option java_package = "com.bereal.ogma.public_.relationship.v2";
+import "google/protobuf/timestamp.proto";
+import "public/models/v2.proto";
+
+enum AwakeChannel {
+  AWAKE_CHANNEL_UNSPECIFIED = 0;
+  AWAKE_CHANNEL_NOTIFICATION = 1;
+  AWAKE_CHANNEL_SMS = 2;
+}
+
+enum FriendSuggestionSourceTag {
+  FRIEND_SUGGESTION_SOURCE_TAG_UNSPECIFIED = 0;
+  FRIEND_SUGGESTION_SOURCE_TAG_CONTACTS = 1;
+  FRIEND_SUGGESTION_SOURCE_TAG_FRIENDS_OF_FRIENDS = 2;
+  FRIEND_SUGGESTION_SOURCE_TAG_FRIEND_REQUEST_RECEIVED = 3;
+  FRIEND_SUGGESTION_SOURCE_TAG_REVERSE_CONTACTS = 4;
+  FRIEND_SUGGESTION_SOURCE_TAG_NEW_USER = 5;
+}
+
+enum InvitationStatus {
+  INVITATION_STATUS_UNSPECIFIED = 0;
+  INVITATION_STATUS_PENDING = 1;
+  INVITATION_STATUS_SENT = 2;
+  INVITATION_STATUS_DELIVERED = 3;
+  INVITATION_STATUS_FAILED = 4;
+  INVITATION_STATUS_ON_COOLDOWN = 5;
+  INVITATION_STATUS_ENQUEUED = 6;
+  INVITATION_STATUS_UNKNOWN = 7;
+}
+
+enum ListRelationshipsRequest_TypeEnum {
+  TYPE_UNSPECIFIED = 0;
+  TYPE_FOLLOWERS = 1;
+  TYPE_FOLLOWINGS = 2;
+  TYPE_FRIENDS = 3;
+  TYPE_FRIEND_REQUESTS = 4;
+  TYPE_FRIEND_REQUESTS_RECEIVED = 5;
+  TYPE_FRIEND_REQUESTS_SENT = 6;
+}
+
+enum RelationshipTag {
+  RELATIONSHIP_TAG_UNSPECIFIED = 0;
+  RELATIONSHIP_TAG_CONTACT = 1;
+}
+
+message AddCloseFriendsRequest {
+  repeated string user_ids = 1;
+}
+
+message AddCloseFriendsResponse {}  // empty message
+
+message AggregatedSuggestion {
+  oneof suggestion {
+    FriendSuggestion friend_suggestion = 1;
+    ContactSuggestion contact_suggestion = 2;
+    VerifiedProfileSuggestion verified_profile_suggestion = 3;
+  }
+}
+
+message AwakeChannels {
+  repeated AwakeChannel channels = 1;
+}
+
+message AwakeFriend {
+  string user_id = 1;
+  string phone_number = 2;
+  AwakeChannels channels = 3;
+  string lang = 4;
+}
+
+message AwakeFriendEvent {
+  string sender_id = 1;
+  string sender_name = 2;
+  string sender_username = 3;
+  string recipient_id = 4;
+  string recipient_phone_number = 5;
+  AwakeChannels channels = 6;
+  google.protobuf.Timestamp invited_at = 7;
+  string lang = 8;
+}
+
+message AwakeFriendsRequest {
+  repeated AwakeFriend inactive_friends = 1;
+}
+
+message AwakeFriendsResponse {}  // empty message
+
+message ContactSuggestion {
+  string hashed_phone_number = 1;
+  FriendsWith knows = 2;
+  string display_name = 3;
+  bool has_profile_picture = 4;
+  int32 acquaintances_count = 5;
+}
+
+message ContactUpload {
+  string display_name = 1;
+  string hashed_phone_number = 2;
+  bool has_image = 3;
+}
+
+message FriendSuggestion {
+  .public.models.v2.User user = 1;
+  .public.models.v2.RelationshipStatus status = 4;
+  FriendsWith friends_with = 6;
+  FriendSuggestionSourceTag source_tag = 7;
+}
+
+message FriendsWith {
+  repeated .public.models.v2.User users = 1;
+  int32 others_count = 3;
+}
+
+message GetAggregatedSuggestionsRequest {
+  bool force_recomputing = 1;
+  bool with_suggestions_of_new_users = 2;
+  optional int32 age = 3;
+  optional int32 gender = 4;
+  optional string country_code = 5;
+}
+
+message GetAggregatedSuggestionsResponse {
+  repeated AggregatedSuggestion suggestions = 1;
+  bool recomputed_friends = 2;
+  bool recomputed_contacts = 3;
+}
+
+message GetChurningFriendsRequest {
+  int32 limit = 1;
+  bool randomize = 2;
+}
+
+message GetChurningFriendsResponse {
+  repeated GetChurningFriendsResponse_ChurningFriend churning_friends = 1;
+}
+
+message GetCloseFriendsRequest {
+  optional string cursor = 1;
+}
+
+message GetCloseFriendsResponse {
+  repeated .public.models.v2.User close_friends = 1;
+  optional string cursor = 2;
+}
+
+message GetClosestFriendsRequest {}  // empty message
+
+message GetClosestFriendsResponse {
+  repeated string closest_friends_ids = 1;
+}
+
+message GetCommonFriendsRequest {
+  string other_user_id = 1;
+  .public.models.v2.PaginationRequest pagination = 2;
+  optional int32 limit = 3;
+  optional bool include_streaks = 4;
+}
+
+message GetCommonFriendsResponse {
+  .public.models.v2.PaginationResponse pagination = 1;
+  repeated User friends = 2;
+}
+
+message GetContactSuggestionsRequest {
+  bool force_recomputing = 1;
+}
+
+message GetContactSuggestionsResponse {
+  repeated ContactSuggestion suggestions = 1;
+  bool recomputed = 2;
+}
+
+message GetFollowersOfUserRequest {
+  string user_id = 1;
+  .public.models.v2.PaginationRequest pagination = 2;
+  optional int32 limit = 3;
+  optional bool include_friends_with = 4;
+}
+
+message GetFollowersOfUserResponse {
+  .public.models.v2.PaginationResponse pagination = 1;
+  repeated User followers = 2;
+}
+
+message GetFriendSuggestionsRequest {
+  bool force_recomputing = 1;
+  bool with_suggestions_of_new_users = 2;
+  bool without_friend_requests = 3;
+}
+
+message GetFriendSuggestionsResponse {
+  repeated FriendSuggestion suggestions = 1;
+  bool recomputed = 2;
+}
+
+message GetFriendsOfUserRequest {
+  string user_id = 1;
+  .public.models.v2.PaginationRequest pagination = 2;
+  optional int32 limit = 3;
+}
+
+message GetFriendsOfUserResponse {
+  .public.models.v2.PaginationResponse pagination = 1;
+  repeated User friends = 2;
+}
+
+message GetInactiveFriendsRequest {}  // empty message
+
+message GetInactiveFriendsResponse {
+  repeated .public.models.v2.User inactive_friends = 1;
+}
+
+message GetInvitationsRequest {
+  repeated string hashed_phone_numbers = 1;
+}
+
+message GetInvitationsResponse {
+  map<string, InvitationStatus> invitation_statuses = 1;
+}
+
+message GetMostRelevantFriendsOfUserRequest {
+  string user_id = 1;
+  uint32 max_pending_friend_requests = 2;
+  uint32 max_related_friend_suggestions = 3;
+}
+
+message GetMostRelevantFriendsOfUserResponse {
+  repeated User friends = 1;
+}
+
+message GetRelatedFriendSuggestionsBatchRequest {
+  repeated string user_ids = 1;
+  repeated string exclude_user_ids = 2;
+}
+
+message GetRelatedFriendSuggestionsBatchResponse {
+  repeated FriendSuggestion suggestions = 1;
+}
+
+message GetRelatedFriendSuggestionsRequest {
+  string user_id = 1;
+}
+
+message GetRelatedFriendSuggestionsResponse {
+  repeated FriendSuggestion suggestions = 1;
+}
+
+message GetRelatedVPSuggestionsRequest {
+  string user_id = 1;
+}
+
+message GetRelatedVPSuggestionsResponse {
+  repeated VerifiedProfileSuggestion suggestions = 1;
+}
+
+message GetUserProfileSettingsRequest {
+  string other_user_id = 1;
+}
+
+message GetUserProfileSettingsResponse {
+  bool hide_friends_followers = 1;
+}
+
+message GetUserRelationshipsRequest {
+  repeated string target_ids = 1;
+  repeated .public.models.v2.GraphType graph_types = 2;
+}
+
+message GetUserRelationshipsResponse {
+  repeated .public.models.v2.Relationship relationships = 1;
+  .public.models.v2.Entities entities = 2;
+  .public.models.v2.PageMetadata page_metadata = 3;
+  repeated .public.models.v2.Error errors = 4;
+}
+
+message GetVerifiedProfileSuggestionsRequest {
+  optional int32 age = 1;
+  optional int32 gender = 2;
+  optional string country_code = 3;
+  bool include_public_post = 4;
+  int32 limit = 5;
+  optional bytes cursor = 6;
+  string placement = 7;
+}
+
+message GetVerifiedProfileSuggestionsResponse {
+  repeated VerifiedProfileSuggestion suggestions = 1;
+  optional bytes next_cursor = 2;
+}
+
+message HideUserSuggestionRequest {
+  string user_id = 1;
+}
+
+message HideUserSuggestionResponse {}  // empty message
+
+message IgnoreContactSuggestionRequest {
+  string hashed_phone_number = 1;
+}
+
+message IgnoreContactSuggestionResponse {}  // empty message
+
+message Invitation {
+  string phone_number = 1;
+  string lang = 2;
+}
+
+message ListRelationshipsRequest {
+  repeated ListRelationshipsRequest_DataMessage data = 1;
+  .public.models.v2.KnownEntities known_entities = 2;
+  optional string user_id = 3;
+}
+
+message ListRelationshipsRequest_DataMessage {
+  ListRelationshipsRequest_TypeEnum type = 1;
+  .public.models.v2.PaginationRequest pagination = 2;
+  bool fetch_all = 3;
+}
+
+message ListRelationshipsResponse {
+  .public.models.v2.Entities entities = 1;
+  repeated .public.models.v2.Error errors = 2;
+  ListRelationshipsResponse_DataMessage followings = 3;
+  ListRelationshipsResponse_DataMessage followers = 4;
+  ListRelationshipsResponse_DataMessage friends = 5;
+  ListRelationshipsResponse_DataMessage friend_requests = 6;
+}
+
+message ListRelationshipsResponse_DataMessage {
+  repeated .public.models.v2.Relationship relationships = 1;
+  .public.models.v2.PaginationResponse pagination = 2;
+}
+
+message RemoveCloseFriendsRequest {
+  repeated string user_ids = 1;
+}
+
+message RemoveCloseFriendsResponse {}  // empty message
+
+message SMSInvite {
+  string sender_id = 1;
+  string sender_name = 2;
+  string sender_username = 3;
+  google.protobuf.Timestamp invited_at = 4;
+  Invitation invitation = 5;
+}
+
+message SendInvitationsRequest {
+  repeated Invitation invitations = 1;
+}
+
+message SendInvitationsResponse {
+  map<string, InvitationStatus> invitation_statuses = 1;
+}
+
+message StepFourRequest {
+  optional int32 age = 1;
+  optional int32 gender = 2;
+  optional string country_code = 3;
+}
+
+message StepFourResponse {
+  repeated VerifiedProfileSuggestion verified_profile_suggestions = 1;
+}
+
+message StepOneRequest {}  // empty message
+
+message StepOneResponse {
+  repeated FriendSuggestion friend_suggestions = 1;
+}
+
+message StepTwoRequest {}  // empty message
+
+message StepTwoResponse {
+  repeated ContactSuggestion contact_suggestions = 1;
+}
+
+message UploadContactsRequest {
+  repeated ContactUpload contacts = 1;
+}
+
+message UploadContactsResponse {}  // empty message
+
+message UploadSeenSuggestionsRequest {
+  repeated string friend_suggestions_ids = 1;
+  repeated string verified_profile_suggestions_ids = 2;
+  repeated string contact_suggestions_hashed_phone_numbers = 3;
+}
+
+message UploadSeenSuggestionsResponse {}  // empty message
+
+message User {
+  .public.models.v2.User user = 1;
+  .public.models.v2.RelationshipStatus status = 2;
+  repeated RelationshipTag tags = 3;
+  FriendsWith friends_with = 4;
+}
+
+message VerifiedProfileSuggestion {
+  .public.models.v2.User user = 1;
+  int64 total_followers = 2;
+  FriendsWith followed_by = 3;
+  repeated .public.models.v2.Post posts = 4;
+}
+
+message CreateRelationshipRequest {
+  string target_id = 1;
+  .public.models.v2.GraphType graph_type = 2;
+}
+
+message CreateRelationshipResponse {}  // empty message
+
+message DeleteRelationshipRequest {
+  string target_id = 1;
+  .public.models.v2.GraphType graph_type = 2;
+}
+
+message DeleteRelationshipResponse {}  // empty message
+
+message GetChurningFriendsResponse_ChurningFriend {
+  .public.models.v2.User user = 1;
+  google.protobuf.Timestamp last_posted_at = 2;
+}
+
+service AwakeFriendsService {
+  rpc AwakeFriends(AwakeFriendsRequest) returns (AwakeFriendsResponse);
+  rpc GetInactiveFriends(GetInactiveFriendsRequest) returns (GetInactiveFriendsResponse);
+}
+
+service CloseFriendsService {
+  rpc AddCloseFriends(AddCloseFriendsRequest) returns (AddCloseFriendsResponse);
+  rpc GetCloseFriends(GetCloseFriendsRequest) returns (GetCloseFriendsResponse);
+  rpc RemoveCloseFriends(RemoveCloseFriendsRequest) returns (RemoveCloseFriendsResponse);
+}
+
+service ClosestFriendsService {
+  rpc GetClosestFriends(GetClosestFriendsRequest) returns (GetClosestFriendsResponse);
+}
+
+service ContactsService {
+  rpc UploadContacts(UploadContactsRequest) returns (UploadContactsResponse);
+}
+
+service FriendsService {
+  rpc GetChurningFriends(GetChurningFriendsRequest) returns (GetChurningFriendsResponse);
+}
+
+service InvitationsService {
+  rpc GetInvitations(GetInvitationsRequest) returns (GetInvitationsResponse);
+  rpc SendInvitations(SendInvitationsRequest) returns (SendInvitationsResponse);
+}
+
+service OnboardingService {
+  rpc StepFour(StepFourRequest) returns (StepFourResponse);
+  rpc StepOne(StepOneRequest) returns (StepOneResponse);
+  rpc StepTwo(StepTwoRequest) returns (StepTwoResponse);
+}
+
+service RelationshipService {
+  rpc CreateRelationship(CreateRelationshipRequest) returns (CreateRelationshipResponse);
+  rpc DeleteRelationship(DeleteRelationshipRequest) returns (DeleteRelationshipResponse);
+  rpc GetCommonFriends(GetCommonFriendsRequest) returns (GetCommonFriendsResponse);
+  rpc GetFollowersOfUser(GetFollowersOfUserRequest) returns (GetFollowersOfUserResponse);
+  rpc GetFriendsOfUser(GetFriendsOfUserRequest) returns (GetFriendsOfUserResponse);
+  rpc GetMostRelevantFriendsOfUser(GetMostRelevantFriendsOfUserRequest) returns (GetMostRelevantFriendsOfUserResponse);
+  rpc GetUserProfileSettings(GetUserProfileSettingsRequest) returns (GetUserProfileSettingsResponse);
+  rpc GetUserRelationships(GetUserRelationshipsRequest) returns (GetUserRelationshipsResponse);
+  rpc ListRelationships(ListRelationshipsRequest) returns (ListRelationshipsResponse);
+}
+
+service SuggestionsService {
+  rpc GetAggregatedSuggestions(GetAggregatedSuggestionsRequest) returns (GetAggregatedSuggestionsResponse);
+  rpc GetContactSuggestions(GetContactSuggestionsRequest) returns (GetContactSuggestionsResponse);
+  rpc GetFriendSuggestions(GetFriendSuggestionsRequest) returns (GetFriendSuggestionsResponse);
+  rpc GetRelatedFriendSuggestions(GetRelatedFriendSuggestionsRequest) returns (GetRelatedFriendSuggestionsResponse);
+  rpc GetRelatedFriendSuggestionsBatch(GetRelatedFriendSuggestionsBatchRequest) returns (GetRelatedFriendSuggestionsBatchResponse);
+  rpc GetRelatedVPSuggestions(GetRelatedVPSuggestionsRequest) returns (GetRelatedVPSuggestionsResponse);
+  rpc GetVerifiedProfileSuggestions(GetVerifiedProfileSuggestionsRequest) returns (GetVerifiedProfileSuggestionsResponse);
+  rpc HideUserSuggestion(HideUserSuggestionRequest) returns (HideUserSuggestionResponse);
+  rpc IgnoreContactSuggestion(IgnoreContactSuggestionRequest) returns (IgnoreContactSuggestionResponse);
+  rpc UploadSeenSuggestions(UploadSeenSuggestionsRequest) returns (UploadSeenSuggestionsResponse);
+}

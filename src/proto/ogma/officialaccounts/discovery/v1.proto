@@ -1,0 +1,41 @@
+syntax = "proto3";
+
+package officialaccounts.discovery.v1;
+
+
+option java_package = "com.bereal.ogma.officialaccounts.discovery.v1";
+import "common/client/v1.proto";
+import "common/core/v1.proto";
+
+message GetAllRequest {
+  optional int32 limit = 1;
+  oneof cursor {
+    .common.core.v1.Cursor above_top_cursor = 2;
+    .common.core.v1.Cursor below_bottom_cursor = 3;
+  }
+}
+
+message GetAllResponse {
+  repeated .common.client.v1.User accounts = 1;
+  .common.core.v1.Cursor top_cursor = 2;
+  .common.core.v1.Cursor bottom_cursor = 3;
+}
+
+message GetRecommendationsRequest {
+  optional int32 limit = 1;
+  oneof cursor {
+    .common.core.v1.Cursor above_top_cursor = 2;
+    .common.core.v1.Cursor below_bottom_cursor = 3;
+  }
+}
+
+message GetRecommendationsResponse {
+  repeated .common.client.v1.User recommendations = 1;
+  .common.core.v1.Cursor top_cursor = 2;
+  .common.core.v1.Cursor bottom_cursor = 3;
+}
+
+service DiscoveryService {
+  rpc GetAll(GetAllRequest) returns (GetAllResponse);
+  rpc GetRecommendations(GetRecommendationsRequest) returns (GetRecommendationsResponse);
+}

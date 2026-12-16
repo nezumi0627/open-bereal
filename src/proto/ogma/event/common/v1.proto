@@ -1,0 +1,12 @@
+syntax = "proto3";
+
+package event.common.v1;
+
+
+option java_package = "com.bereal.ogma.event.common.v1";
+
+enum PresentStatus {
+  PRESENT_STATUS_UNSPECIFIED = 0;
+  PRESENT_STATUS_NOT_PRESENT = 1;
+  PRESENT_STATUS_PRESENT = 2;
+}

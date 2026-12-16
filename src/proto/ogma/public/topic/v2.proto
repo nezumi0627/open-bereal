@@ -1,0 +1,77 @@
+syntax = "proto3";
+
+package public.topic.v2;
+
+
+option java_package = "com.bereal.ogma.public_.topic.v2";
+import "google/protobuf/timestamp.proto";
+import "public/models/v2.proto";
+
+message ContentCategory {
+  string id = 1;
+  string name = 2;
+  repeated ContentCategory subcategories = 3;
+  bool blacklisted = 4;
+}
+
+message ContentTaxonomy {
+  repeated ContentCategory categories = 1;
+}
+
+message GetContentTaxonomyRequest {}  // empty message
+
+message GetExploreFeedRequest {
+  bytes cursor = 1;
+  .public.models.v2.KnownEntities known_entities = 2;
+  repeated string seen_post_ids = 3;
+  .public.models.v2.HydrationSize hydration_size = 4;
+}
+
+message GetExploreFeedResponse {
+  bytes cursor = 1;
+  .public.models.v2.Entities entities = 2;
+  repeated GetExploreFeedResponse_Operation operations = 3;
+}
+
+message GetExploreFeedResponse_Operation {
+  GetExploreFeedResponse_Operation_Add add = 1;
+}
+
+message GetExploreFeedResponse_Operation_Add {
+  repeated GetExploreFeedResponse_Operation_Post posts = 1;
+}
+
+message GetExploreFeedResponse_Operation_Post {
+  string id = 1;
+}
+
+message GetUserInterestRequest {}  // empty message
+
+message PutUserInterestRequest {
+  repeated string categories = 1;
+}
+
+message SearchTopicsRequest {
+  string query = 1;
+}
+
+message SearchTopicsResponse {
+  repeated .public.models.v2.Topic results = 1;
+}
+
+message UserInterest {
+  repeated string categories = 1;
+  google.protobuf.Timestamp create_time = 2;
+  google.protobuf.Timestamp update_time = 3;
+}
+
+service TopicService {
+  rpc GetExploreFeed(GetExploreFeedRequest) returns (GetExploreFeedResponse);
+  rpc SearchTopics(SearchTopicsRequest) returns (SearchTopicsResponse);
+}
+
+service UserInterestService {
+  rpc GetContentTaxonomy(GetContentTaxonomyRequest) returns (ContentTaxonomy);
+  rpc GetUserInterest(GetUserInterestRequest) returns (UserInterest);
+  rpc PutUserInterest(PutUserInterestRequest) returns (UserInterest);
+}

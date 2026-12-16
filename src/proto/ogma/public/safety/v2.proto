@@ -1,0 +1,86 @@
+syntax = "proto3";
+
+package public.safety.v2;
+
+
+option java_package = "com.bereal.ogma.public_.safety.v2";
+import "google/protobuf/timestamp.proto";
+
+enum DecisionMaker {
+  DECISION_MAKER_UNSPECIFIED = 0;
+  DECISION_MAKER_HUMAN_AGENT = 1;
+  DECISION_MAKER_AUTOMATED_SYSTEM = 2;
+}
+
+enum EntityType {
+  ENTITY_TYPE_UNSPECIFIED = 0;
+  ENTITY_TYPE_CONVERSATION = 1;
+  ENTITY_TYPE_POST = 2;
+  ENTITY_TYPE_POST_COMMENT = 3;
+  ENTITY_TYPE_POST_CAPTION = 4;
+  ENTITY_TYPE_REALMOJI = 5;
+  ENTITY_TYPE_USER = 6;
+  ENTITY_TYPE_USER_PROFILE_PHOTO = 7;
+  ENTITY_TYPE_CHAT_MESSAGE = 8;
+}
+
+enum TriggerBy {
+  TRIGGER_BY_UNSPECIFIED = 0;
+  TRIGGER_BY_USER_REPORT = 1;
+  TRIGGER_BY_AUTOMATED_SYSTEM = 2;
+}
+
+message Decision {
+  string decision_id = 1;
+  google.protobuf.Timestamp created_at = 2;
+  google.protobuf.Timestamp user_seen_at = 3;
+  google.protobuf.Timestamp updated_at = 4;
+  TriggerBy trigger_by = 5;
+  DecisionMaker decision_maker = 6;
+  string violated_parent_policy = 7;
+  bool is_content_illegal = 8;
+  EntityType entity_type = 9;
+  string entity_id = 10;
+  repeated string enforcement_actions = 11;
+}
+
+message ListModerationRequest {}  // empty message
+
+message ListModerationResponse {
+  repeated Report reports = 1;
+  repeated Decision decisions = 2;
+}
+
+message MarkModerationAsReadRequest {
+  repeated string report_ids = 1;
+  repeated string decision_ids = 2;
+}
+
+message MarkModerationAsReadResponse {}  // empty message
+
+message Report {
+  string id = 1;
+  EntityType entity_type = 2;
+  string reported_user_id = 3;
+  string reported_user_name = 4;
+  string reason = 5;
+  google.protobuf.Timestamp moderation_case_created_at = 6;
+  google.protobuf.Timestamp moderation_job_created_at = 7;
+  google.protobuf.Timestamp moderation_decision_received_at = 8;
+  bool moderation_decision_enforcement_actions_taken = 9;
+  google.protobuf.Timestamp user_seen_at = 10;
+  google.protobuf.Timestamp updated_at = 11;
+}
+
+message WarmupListModerationRequest {}  // empty message
+
+message WarmupListModerationResponse {
+  repeated Report reports = 1;
+  repeated Decision decisions = 2;
+}
+
+service SafetyReportPublicService {
+  rpc ListModeration(ListModerationRequest) returns (ListModerationResponse);
+  rpc MarkModerationAsRead(MarkModerationAsReadRequest) returns (MarkModerationAsReadResponse);
+  rpc WarmupListModeration(WarmupListModerationRequest) returns (WarmupListModerationResponse);
+}

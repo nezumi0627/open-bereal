@@ -1,0 +1,130 @@
+syntax = "proto3";
+
+package public.content.v2;
+
+
+option java_package = "com.bereal.ogma.public_.content.v2";
+import "google/protobuf/timestamp.proto";
+import "public/models/v2.proto";
+
+message Album {
+  string id = 1;
+  string title = 2;
+  string main_bereal = 3;
+  google.protobuf.Timestamp created_at = 4;
+  google.protobuf.Timestamp updated_at = 5;
+  int64 post_count = 6;
+}
+
+message BulkAddPostRequest {
+  string album_id = 1;
+  repeated string post_ids = 2;
+}
+
+message BulkAddPostResponse {}  // empty message
+
+message BulkRemovePostRequest {
+  string album_id = 1;
+  repeated string post_ids = 2;
+}
+
+message BulkRemovePostResponse {}  // empty message
+
+message ClearAlbumRequest {
+  string album_id = 1;
+}
+
+message ClearAlbumResponse {}  // empty message
+
+message CreateAlbumRequest {
+  string title = 1;
+  string main_bereal = 2;
+}
+
+message CreateAlbumResponse {
+  Album album = 1;
+}
+
+message CreatePinsAlbumRequest {}  // empty message
+
+message CreatePinsAlbumResponse {
+  Album album = 1;
+}
+
+message DeleteAlbumRequest {
+  string id = 1;
+}
+
+message DeleteAlbumResponse {}  // empty message
+
+message GetAlbumFeedRequest {
+  string album_id = 1;
+  bytes cursor = 2;
+  .public.models.v2.KnownEntities known_entities = 3;
+  bool ids_only = 4;
+}
+
+message GetAlbumFeedResponse {
+  .public.models.v2.FeedV2 feed = 1;
+}
+
+message GetAlbumRequest {
+  string id = 1;
+}
+
+message GetAlbumResponse {
+  Album album = 1;
+}
+
+message GetPinsAlbumRequest {
+  string user_id = 1;
+}
+
+message GetPinsAlbumResponse {
+  Album album = 1;
+}
+
+message ListAlbumsRequest {
+  string user_id = 1;
+  string page_token = 2;
+}
+
+message ListAlbumsResponse {
+  repeated Album albums = 1;
+  string next_page_token = 2;
+}
+
+message PutPostsRequest {
+  string album_id = 1;
+  repeated string post_ids = 2;
+}
+
+message PutPostsResponse {}  // empty message
+
+message UpdateAlbumRequest {
+  string id = 1;
+  optional string title = 2;
+  optional string main_bereal = 3;
+}
+
+message UpdateAlbumResponse {
+  Album album = 1;
+}
+
+service AlbumContentService {
+  rpc BulkAddPost(BulkAddPostRequest) returns (BulkAddPostResponse);
+  rpc BulkRemovePost(BulkRemovePostRequest) returns (BulkRemovePostResponse);
+  rpc ClearAlbum(ClearAlbumRequest) returns (ClearAlbumResponse);
+  rpc GetAlbumFeed(GetAlbumFeedRequest) returns (GetAlbumFeedResponse);
+  rpc PutPosts(PutPostsRequest) returns (PutPostsResponse);
+}
+
+service AlbumService {
+  rpc CreateAlbum(CreateAlbumRequest) returns (CreateAlbumResponse);
+  rpc CreatePinsAlbum(CreatePinsAlbumRequest) returns (CreatePinsAlbumResponse);
+  rpc DeleteAlbum(DeleteAlbumRequest) returns (DeleteAlbumResponse);
+  rpc GetAlbum(GetAlbumRequest) returns (GetAlbumResponse);
+  rpc GetPinsAlbum(GetPinsAlbumRequest) returns (GetPinsAlbumResponse);
+  rpc ListAlbums(ListAlbumsRequest) returns (ListAlbumsResponse);
+  rpc UpdateAlbum(UpdateAlbumRequest) returns (UpdateAlbumResponse);
+}

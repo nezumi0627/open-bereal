@@ -1,0 +1,195 @@
+syntax = "proto3";
+
+package entity.event.v1;
+
+
+option java_package = "com.bereal.ogma.entity.event.v1";
+import "common/core/v1.proto";
+import "google/protobuf/duration.proto";
+import "google/protobuf/field_mask.proto";
+import "google/protobuf/timestamp.proto";
+
+enum Member_Role {
+  ROLE_UNSPECIFIED = 0;
+  ROLE_MUSICIAN = 1;
+  ROLE_DANCER = 2;
+  ROLE_NORMAL = 3;
+  ROLE_BRAND = 4;
+}
+
+enum Venue_TypeEnum {
+  TYPE_UNSPECIFIED = 0;
+  TYPE_STADIUM = 1;
+  TYPE_PARK = 2;
+  TYPE_GLOBAL = 3;
+}
+
+enum Event_TargetingAudience {
+  TARGETING_AUDIENCE_UNSPECIFIED = 0;
+  TARGETING_AUDIENCE_FOLLOWERS = 1;
+  TARGETING_AUDIENCE_EVERYONE = 2;
+}
+
+enum Event_TypeEnum {
+  EVENT_TYPEENUM_TYPE_UNSPECIFIED = 0;
+  TYPE_CONCERT = 1;
+  TYPE_FESTIVAL = 2;
+  TYPE_SPORTS_MATCH = 3;
+  TYPE_OTHER = 4;
+}
+
+message CreateVenueRequest {
+  Venue venue = 1;
+}
+
+message CreateVenueResponse {
+  Venue venue = 1;
+}
+
+message DeleteVenueRequest {
+  .common.core.v1.Id venue_id = 1;
+}
+
+message DeleteVenueResponse {}  // empty message
+
+message GetAllEventsRequest {}  // empty message
+
+message GetAllEventsResponse {
+  repeated Event events = 1;
+}
+
+message GetAllVenuesRequest {}  // empty message
+
+message GetAllVenuesResponse {
+  repeated Venue venues = 1;
+}
+
+message GetVenueRequest {
+  .common.core.v1.Id venue_id = 1;
+}
+
+message GetVenueResponse {
+  Venue venue = 1;
+}
+
+message Location {
+  .common.core.v1.Address address = 3;
+  .common.core.v1.GeoPoint center = 4;
+}
+
+message Member {
+  string name = 1;
+  Member_Role role = 2;
+  .common.core.v1.UserId user_id = 3;
+  string image_url = 4;
+}
+
+message MemberList {
+  repeated Member members = 1;
+}
+
+message Recap {
+  string url = 1;
+  google.protobuf.Duration duration = 2;
+  bool discoverable = 3;
+}
+
+message UpdateVenueRequest {
+  Venue venue = 1;
+  google.protobuf.FieldMask update_mask = 2;
+}
+
+message UpdateVenueResponse {
+  Venue venue = 1;
+}
+
+message Venue {
+  .common.core.v1.Id id = 1;
+  Venue_TypeEnum type = 2;
+  string name = 3;
+  string display_name = 4;
+  Location location = 5;
+  .common.core.v1.GeoFence fence = 6;
+}
+
+message CreateEventRequest {
+  Event event = 1;
+}
+
+message CreateEventResponse {
+  Event event = 1;
+}
+
+message DeleteEventRequest {
+  .common.core.v1.Id event_id = 1;
+}
+
+message DeleteEventResponse {}  // empty message
+
+message Event {
+  .common.core.v1.Id id = 1;
+  Event_TypeEnum type = 2;
+  string name = 3;
+  string display_name = 4;
+  Venue venue = 5;
+  EventProperties properties = 6;
+  google.protobuf.Timestamp start_at = 7;
+  google.protobuf.Timestamp end_at = 8;
+  repeated Member organizers = 9;
+  repeated Member sponsors = 10;
+  string cover_image_url = 11;
+  bool discoverable = 12;
+  repeated .common.core.v1.UserId official_content_user_ids = 13;
+  .common.core.v1.GeoFence targeting_fence = 14;
+  google.protobuf.Timestamp updated_at = 15;
+  .common.core.v1.Id parent_id = 16;
+  repeated .common.core.v1.Id child_ids = 17;
+  string emoji = 18;
+  bool announce_notified = 19;
+  bool start_notified = 20;
+  bool moment_notified = 21;
+  google.protobuf.Timestamp announce_notification_scheduled_at = 22;
+  google.protobuf.Timestamp start_notification_scheduled_at = 23;
+  google.protobuf.Timestamp moment_notification_scheduled_at = 24;
+  bool recap_notified = 25;
+  google.protobuf.Timestamp recap_notification_scheduled_at = 26;
+  bool global_targeting = 27;
+  Event_TargetingAudience targeting_audience = 28;
+  Recap recap = 29;
+}
+
+message EventProperties {
+  repeated Member performers = 1;
+  repeated string music_genres = 2;
+}
+
+message GetEventRequest {
+  .common.core.v1.Id event_id = 1;
+  google.protobuf.FieldMask read_mask = 2;
+}
+
+message GetEventResponse {
+  Event event = 1;
+}
+
+message UpdateEventRequest {
+  Event event = 1;
+  google.protobuf.FieldMask update_mask = 2;
+}
+
+message UpdateEventResponse {
+  Event event = 1;
+}
+
+service EventService {
+  rpc CreateEvent(CreateEventRequest) returns (CreateEventResponse);
+  rpc CreateVenue(CreateVenueRequest) returns (CreateVenueResponse);
+  rpc DeleteEvent(DeleteEventRequest) returns (DeleteEventResponse);
+  rpc DeleteVenue(DeleteVenueRequest) returns (DeleteVenueResponse);
+  rpc GetAllEvents(GetAllEventsRequest) returns (GetAllEventsResponse);
+  rpc GetAllVenues(GetAllVenuesRequest) returns (GetAllVenuesResponse);
+  rpc GetEvent(GetEventRequest) returns (GetEventResponse);
+  rpc GetVenue(GetVenueRequest) returns (GetVenueResponse);
+  rpc UpdateEvent(UpdateEventRequest) returns (UpdateEventResponse);
+  rpc UpdateVenue(UpdateVenueRequest) returns (UpdateVenueResponse);
+}

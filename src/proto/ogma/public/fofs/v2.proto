@@ -1,0 +1,61 @@
+syntax = "proto3";
+
+package public.fofs.v2;
+
+
+option java_package = "com.bereal.ogma.public_.fofs.v2";
+import "public/models/v2.proto";
+
+message GetFoFFeedRequest {
+  bytes cursor = 1;
+  .public.models.v2.KnownEntities known_entities = 2;
+  repeated string seen_post_ids = 3;
+  .public.models.v2.HydrationSize hydration_size = 4;
+  optional bool include_ads = 5;
+  GetFoFFeedRequest_Adn adn = 6;
+}
+
+message GetFoFFeedRequest_Adn {
+  int32 first_idx = 1;
+  int32 period = 2;
+  optional string ifa = 3;
+  optional string ifv = 4;
+  string consent = 5;
+  string sdk_version = 6;
+  .public.models.v2.GeoOverride geo_override = 7;
+}
+
+message GetFoFFeedResponse {
+  bytes cursor = 1;
+  .public.models.v2.Entities entities = 2;
+  repeated GetFoFFeedResponse_Operation operations = 3;
+  map<string, MutualFriendsEstimate> mutual_friends = 4;
+  map<string, .public.models.v2.TrackingItem> tracking_plan = 5;
+}
+
+message GetFoFFeedResponse_Operation {
+  GetFoFFeedResponse_Operation_Add add = 1;
+}
+
+message GetFoFFeedResponse_Operation_Ad {
+  string id = 1;
+}
+
+message GetFoFFeedResponse_Operation_Add {
+  repeated GetFoFFeedResponse_Operation_Post posts = 1;
+  GetFoFFeedResponse_Operation_Ad ad = 2;
+}
+
+message GetFoFFeedResponse_Operation_Post {
+  string id = 1;
+  bool is_sponsored = 2;
+}
+
+message MutualFriendsEstimate {
+  int64 estimated_count = 1;
+  repeated string sample_user_ids = 2;
+}
+
+service FoFFeedService {
+  rpc GetFoFFeed(GetFoFFeedRequest) returns (GetFoFFeedResponse);
+}

@@ -1,0 +1,21 @@
+syntax = "proto3";
+
+package public.shared.v2;
+
+
+option java_package = "com.bereal.ogma.public_.shared.v2";
+import "google/protobuf/timestamp.proto";
+
+message SendUserActivityRequest {
+  string event_type = 1;
+  string ifv = 2;
+  string ifa = 3;
+  string stable_id = 4;
+  google.protobuf.Timestamp event_time = 5;
+}
+
+message SendUserActivityResponse {}  // empty message
+
+service SharedUserActivityService {
+  rpc SendUserActivity(SendUserActivityRequest) returns (SendUserActivityResponse);
+}

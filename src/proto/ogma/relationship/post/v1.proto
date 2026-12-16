@@ -1,0 +1,115 @@
+syntax = "proto3";
+
+package relationship.post.v1;
+
+
+option java_package = "com.bereal.ogma.relationship.post.v1";
+import "common/core/v1.proto";
+import "entity/post/v1.proto";
+import "google/protobuf/timestamp.proto";
+
+enum MaxPostsReason {
+  MAX_POSTS_REASON_UNSPECIFIED = 0;
+  MAX_POSTS_REASON_MAIN_POST_LATE = 1;
+  MAX_POSTS_REASON_MAIN_POST_NOT_TAKEN = 2;
+  MAX_POSTS_REASON_MAIN_POST_ON_TIME = 3;
+}
+
+enum MainPostUnavailableReason {
+  MAIN_POST_UNAVAILABLE_REASON_UNSPECIFIED = 0;
+  MAIN_POST_UNAVAILABLE_REASON_TOO_MANY_DELETIONS = 1;
+}
+
+message DeletionSlots {
+  int32 max = 1;
+  int32 used = 2;
+}
+
+message GetLastNMomentsOfUserPostsRequest {
+  .common.core.v1.UserId user_id = 1;
+  int32 num_post_ids = 2;
+}
+
+message GetLastNMomentsOfUserPostsResponse {
+  repeated .entity.post.v1.Post posts = 2;
+}
+
+message GetLatestMomentPostsForUsersRequest {
+  repeated .common.core.v1.UserId user_ids = 1;
+}
+
+message GetLatestMomentPostsForUsersResponse {
+  repeated UserPosts user_posts = 1;
+}
+
+message UserPosts {
+  .common.core.v1.UserId user_id = 1;
+  repeated .entity.post.v1.Post posts = 2;
+}
+
+message BeRealMomentPostStateRequest {
+  .common.core.v1.Id moment_id = 1;
+}
+
+message BeRealMomentPostStateResponse {
+  MainPost main_post = 1;
+  PostSlots bonus_posts = 2;
+  PostSlots roulette_posts = 3;
+  DeletionSlots deletions = 4;
+  bool is_first_post_of_moment = 5;
+  bool is_first_main_or_bonus_post_of_moment = 6;
+}
+
+message EventPostStateRequest {
+  .common.core.v1.Id event_id = 1;
+}
+
+message EventPostStateResponse {
+  PostSlots event_posts = 3;
+}
+
+message GetPostStatesRequest {
+  .common.core.v1.UserId user_id = 1;
+  repeated PostStateRequest state_requests = 2;
+  string check_duplicate_media_path = 3;
+  google.protobuf.Timestamp check_duplicate_taken_at = 4;
+  .common.core.v1.Id check_duplicate_repost_id = 5;
+}
+
+message GetPostStatesResponse {
+  repeated PostStateResponse state_responses = 1;
+  .entity.post.v1.Post duplicate_post = 2;
+}
+
+message MainPost {
+  bool taken = 1;
+  bool is_late = 2;
+  bool available = 3;
+  MainPostUnavailableReason unavailable_reason = 4;
+}
+
+message PostSlots {
+  int32 max = 1;
+  int32 used = 2;
+  repeated MaxPostsReason reasons = 3;
+}
+
+message PostStateRequest {
+  oneof state_request {
+    BeRealMomentPostStateRequest bereal_moment = 1;
+    EventPostStateRequest event = 2;
+  }
+}
+
+message PostStateResponse {
+  oneof state_response {
+    BeRealMomentPostStateResponse bereal_moment = 1;
+    EventPostStateResponse event = 2;
+  }
+}
+
+service PostService {
+  rpc GetLastNMomentsOfUserPosts(GetLastNMomentsOfUserPostsRequest) returns (GetLastNMomentsOfUserPostsResponse);
+  rpc GetLatestMomentPostsForUsers(GetLatestMomentPostsForUsersRequest) returns (GetLatestMomentPostsForUsersResponse);
+  rpc GetPostStates(GetPostStatesRequest) returns (GetPostStatesResponse);
+}

@@ -1,0 +1,113 @@
+syntax = "proto3";
+
+package public.notification.v2;
+
+
+option java_package = "com.bereal.ogma.public_.notification.v2";
+import "google/protobuf/duration.proto";
+import "google/protobuf/timestamp.proto";
+
+enum SignalType {
+  SIGNAL_TYPE_UNSPECIFIED = 0;
+  SIGNAL_TYPE_START = 1;
+  SIGNAL_TYPE_CLEARED_BY_USER = 2;
+  SIGNAL_TYPE_CLEARED_BY_OS = 3;
+}
+
+message CreateLiveActivityTokenRequest {
+  string device_id = 1;
+  string live_activity_token = 2;
+  string language = 3;
+  string platform = 4;
+  string timezone = 5;
+  string client_version = 6;
+  bool is_apns_sandbox = 7;
+  bool is_live_activity_enabled = 8;
+  bool is_in_experiment = 9;
+  optional string stable_id = 10;
+  optional string region = 11;
+  optional string authorization_status = 12;
+}
+
+message CreateLiveActivityTokenResponse {}  // empty message
+
+message DeleteLiveActivityTokenRequest {
+  string device_id = 1;
+  optional string stable_id = 2;
+  optional string live_activity_token = 3;
+}
+
+message DeleteLiveActivityTokenResponse {}  // empty message
+
+message GetSpecialMomentsRequest {}  // empty message
+
+message GetSpecialMomentsResponse {
+  repeated SpecialMoment special_moments = 1;
+  google.protobuf.Duration cooldown = 2;
+}
+
+message ReportLiveActivityStatusSignalRequest {
+  string device_id = 1;
+  SignalType signal_type = 2;
+  google.protobuf.Timestamp created_at = 3;
+  string moment_id = 4;
+  string report_token = 5;
+  string user_id = 6;
+}
+
+message ReportLiveActivityStatusSignalResponse {}  // empty message
+
+message SetLiveActivityEnablementStatusRequest {
+  string device_id = 1;
+  bool is_enabled = 2;
+}
+
+message SetLiveActivityEnablementStatusResponse {}  // empty message
+
+message SetLiveActivityExperimentStatusRequest {
+  string device_id = 1;
+  bool is_enabled = 2;
+}
+
+message SetLiveActivityExperimentStatusResponse {}  // empty message
+
+message SpecialMoment {
+  string date = 1;
+  repeated string countries = 2;
+  string title = 3;
+  string body = 4;
+  string id = 5;
+}
+
+message PushLiveActivityNotificationRequest {}  // empty message
+
+message PushLiveActivityNotificationResponse {}  // empty message
+
+message ReportMomentNotificationRequest {
+  string moment_id = 1;
+  string device_id = 2;
+  bool was_shown = 3;
+  bool shown_via_reminder = 4;
+  google.protobuf.Timestamp reported_at = 5;
+  string report_token = 6;
+  string user_id = 7;
+  bool shown_via_retry = 8;
+  string retry_status = 9;
+  string source = 10;
+}
+
+message ReportMomentNotificationResponse {}  // empty message
+
+service NotificationService {
+  rpc GetSpecialMoments(GetSpecialMomentsRequest) returns (GetSpecialMomentsResponse);
+}
+
+service TokenService {
+  rpc CreateLiveActivityToken(CreateLiveActivityTokenRequest) returns (CreateLiveActivityTokenResponse);
+  rpc DeleteLiveActivityToken(DeleteLiveActivityTokenRequest) returns (DeleteLiveActivityTokenResponse);
+  rpc PushLiveActivityNotification(PushLiveActivityNotificationRequest) returns (PushLiveActivityNotificationResponse);
+  rpc ReportLiveActivityStatusSignal(ReportLiveActivityStatusSignalRequest) returns (ReportLiveActivityStatusSignalResponse);
+  rpc ReportMomentNotification(ReportMomentNotificationRequest) returns (ReportMomentNotificationResponse);
+  rpc SetLiveActivityEnablementStatus(SetLiveActivityEnablementStatusRequest) returns (SetLiveActivityEnablementStatusResponse);
+  rpc SetLiveActivityExperimentStatus(SetLiveActivityExperimentStatusRequest) returns (SetLiveActivityExperimentStatusResponse);
+}

@@ -1,0 +1,185 @@
+syntax = "proto3";
+
+package public.media.v2;
+
+
+option java_package = "com.bereal.ogma.public_.media.v2";
+import "google/protobuf/field_mask.proto";
+import "google/protobuf/timestamp.proto";
+import "public/models/v2.proto";
+
+enum ReportReason {
+  REPORT_REASON_UNSPECIFIED = 0;
+  REPORT_REASON_SPAM = 1;
+  REPORT_REASON_NUDITY = 2;
+  REPORT_REASON_HARASSMENT = 3;
+  REPORT_REASON_VIOLENCE = 4;
+  REPORT_REASON_OTHER = 5;
+}
+
+enum CreateUploadUrlsRequest_Media_MediaContext {
+  MEDIA_CONTEXT_UNSPECIFIED = 0;
+  MEDIA_CONTEXT_POST = 1;
+  MEDIA_CONTEXT_INSTANT_REALMOJI = 2;
+}
+
+enum MediaObjectVisibility {
+  MEDIA_OBJECT_VISIBILITY_UNSPECIFIED = 0;
+  MEDIA_OBJECT_VISIBILITY_PRIVATE = 1;
+  MEDIA_OBJECT_VISIBILITY_PUBLIC = 2;
+  MEDIA_OBJECT_VISIBILITY_UNLISTED = 3;
+}
+
+enum MediaType {
+  MEDIA_TYPE_UNSPECIFIED = 0;
+  MEDIA_TYPE_POV = 1;
+}
+
+message CreateUploadUrlsRequest {
+  repeated CreateUploadUrlsRequest_Media media = 1;
+}
+
+message CreateUploadUrlsResponse {
+  repeated CreateUploadUrlsResponse_GoogleUploadUrl urls = 1;
+  repeated .public.models.v2.Error errors = 2;
+}
+
+message GetUserTimelineRequest {
+  string user_id = 1;
+  string cursor = 2;
+  repeated string fields = 3;
+  repeated string expansions = 4;
+}
+
+message GetUserTimelineResponse {
+  string next_cursor = 1;
+  repeated MediaObject data = 2;
+  MediaObjectIncludes includes = 3;
+}
+
+message POVData {
+  VideoMediaAsset main_video = 1;
+}
+
+message CreateMediaObjectRequest {
+  MediaType media_type = 1;
+  MediaObjectVisibility visibility = 2;
+  optional string caption = 3;
+  oneof data {
+    POVData pov_data = 4;
+  }
+}
+
+message CreateMediaObjectResponse {
+  string media_id = 1;
+}
+
+message CreateUploadUrlsRequest_Media {
+  CreateUploadUrlsRequest_Media_MediaContext media_context = 1;
+  .public.models.v2.MediaType media_type = 2;
+  bool resumable = 3;
+}
+
+message CreateUploadUrlsResponse_GoogleUploadUrl {
+  string upload_url = 1;
+  string url = 2;
+  google.protobuf.Timestamp expire_at = 3;
+  map<string, string> headers = 4;
+  string signature = 5;
+  string bucket = 6;
+  .public.models.v2.MediaType media_type = 7;
+  bool resumable = 8;
+}
+
+message DeleteMediaObjectRequest {
+  string id = 1;
+}
+
+message DeleteMediaObjectResponse {}  // empty message
+
+message GetMediaObjectRequest {
+  string id = 1;
+  repeated string fields = 2;
+  repeated string expansions = 3;
+}
+
+message GetMediaObjectResponse {
+  MediaObject media_object = 1;
+  MediaObjectIncludes includes = 2;
+}
+
+message GetUserMediaTimelineRequest {
+  string user_id = 1;
+  string cursor = 2;
+}
+
+message GetUserMediaTimelineResponse {
+  string next_cursor = 1;
+  repeated MediaTimelineItem data = 2;
+}
+
+message MediaObject {
+  string id = 1;
+  string user_id = 2;
+  google.protobuf.Timestamp created_at = 3;
+  google.protobuf.Timestamp updated_at = 4;
+  MediaType media_type = 5;
+  MediaObjectVisibility visibility = 6;
+  optional string caption = 7;
+  oneof data {
+    POVData pov_data = 8;
+  }
+  MediaObjectPublicMetrics public_metrics = 10;
+  .public.models.v2.ViewerContext viewer_context = 11;
+}
+
+message MediaObjectIncludes {
+  repeated .public.models.v2.UserPreview users = 1;
+}
+
+message MediaObjectPublicMetrics {
+  int64 comment_count = 1;
+  int64 like_count = 2;
+}
+
+message MediaTimelineItem {
+  MediaObject media_object = 1;
+}
+
+message ReportMediaObjectRequest {
+  string media_object_id = 1;
+  ReportReason reason = 2;
+}
+
+message ReportMediaObjectResponse {}  // empty message
+
+message UpdateMediaObjectRequest {
+  string id = 1;
+  google.protobuf.FieldMask updated_fields = 2;
+  MediaObjectVisibility visibility = 3;
+  optional string caption = 4;
+}
+
+message UpdateMediaObjectResponse {}  // empty message
+
+message VideoMediaAsset {
+  string video_url = 1;
+  string thumbnail_url = 2;
+}
+
+service MediaObjectService {
+  rpc CreateMediaObject(CreateMediaObjectRequest) returns (CreateMediaObjectResponse);
+  rpc DeleteMediaObject(DeleteMediaObjectRequest) returns (DeleteMediaObjectResponse);
+  rpc GetMediaObject(GetMediaObjectRequest) returns (GetMediaObjectResponse);
+  rpc GetUserTimeline(GetUserTimelineRequest) returns (GetUserTimelineResponse);
+  rpc ReportMediaObject(ReportMediaObjectRequest) returns (ReportMediaObjectResponse);
+  rpc UpdateMediaObject(UpdateMediaObjectRequest) returns (UpdateMediaObjectResponse);
+}
+
+service MediaService {
+  rpc CreateUploadUrls(CreateUploadUrlsRequest) returns (CreateUploadUrlsResponse);
+}
+
+service MediaTimelineService {
+  rpc GetUserMediaTimeline(GetUserMediaTimelineRequest) returns (GetUserMediaTimelineResponse);
+}

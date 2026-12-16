@@ -1,0 +1,36 @@
+syntax = "proto3";
+
+package public.mentions.v2;
+
+
+option java_package = "com.bereal.ogma.public_.mentions.v2";
+import "public/models/v2.proto";
+
+message GetMentionsFeedV2Request {
+  bytes cursor = 1;
+  .public.models.v2.KnownEntities known_entities = 2;
+  repeated string seen_post_ids = 3;
+  .public.models.v2.HydrationSize hydration_size = 4;
+}
+
+message GetMentionsFeedV2Response {
+  bytes cursor = 1;
+  .public.models.v2.Entities entities = 2;
+  repeated GetMentionsFeedV2Response_Operation operations = 3;
+}
+
+message GetMentionsFeedV2Response_Operation {
+  GetMentionsFeedV2Response_Operation_Add add = 1;
+}
+
+message GetMentionsFeedV2Response_Operation_Add {
+  repeated GetMentionsFeedV2Response_Operation_Post posts = 1;
+}
+
+message GetMentionsFeedV2Response_Operation_Post {
+  string id = 1;
+}
+
+service MentionsFeedV2Service {
+  rpc GetMentionsFeedV2(GetMentionsFeedV2Request) returns (GetMentionsFeedV2Response);
+}

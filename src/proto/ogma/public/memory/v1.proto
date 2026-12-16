@@ -1,0 +1,95 @@
+syntax = "proto3";
+
+package public.memory.v1;
+
+
+option java_package = "com.bereal.ogma.public_.memory.v1";
+import "google/protobuf/timestamp.proto";
+import "public/models/v2.proto";
+
+message AvailableRecap {
+  int64 year = 1;
+  int64 month = 2;
+  string cover_url = 3;
+}
+
+message GetMyRecapRequest {
+  int64 year = 1;
+  int64 month = 2;
+}
+
+message GetMyRecapResponse {
+  repeated RecapPost posts = 1;
+  RecapInsights insights = 2;
+  .public.models.v2.User current_user = 3;
+}
+
+message ListMyRecapsRequest {
+  optional int32 page_size = 1;
+  string cursor = 2;
+}
+
+message ListMyRecapsResponse {
+  repeated AvailableRecap recaps = 1;
+  string next_cursor = 2;
+}
+
+message RecapFriend {
+  string user_id = 1;
+  string username = 2;
+  string fullname = 3;
+  .public.models.v2.Media profile_picture = 4;
+  int64 reaction_count = 5;
+}
+
+message RecapInsights {
+  RecapPost top_reaction_post = 1;
+  int64 top_reaction_post_count = 2;
+  repeated RecapFriend top_three_friends = 3;
+  RecapFriend best_friend = 4;
+  RecapStats stats = 5;
+  repeated RecapLocation top_three_locations = 6;
+}
+
+message RecapLocation {
+  double lat = 1;
+  double lon = 2;
+  int64 count = 3;
+}
+
+message RecapPost {
+  string id = 1;
+  google.protobuf.Timestamp taken_at = 2;
+  string primary_url = 3;
+  string secondary_url = 4;
+  string caption = 5;
+}
+
+message RecapStats {
+  int64 current_streak = 1;
+  int64 total_bereal_count = 2;
+  int64 new_friends_count = 3;
+  int64 times_tagged = 4;
+  int64 times_tagged_others = 5;
+  int64 comments_written = 6;
+  int64 comments_received = 7;
+  int64 realmojis_sent = 8;
+  int64 realmojis_received = 9;
+  int64 total_reactions_received = 10;
+}
+
+message UpdateMyMonthlyRecapRequest {
+  int64 year = 1;
+  int64 month = 2;
+  repeated string post_ids = 3;
+}
+
+message UpdateMyMonthlyRecapResponse {
+  repeated RecapPost posts = 1;
+}
+
+service RecapService {
+  rpc GetMyRecap(GetMyRecapRequest) returns (GetMyRecapResponse);
+  rpc ListMyRecaps(ListMyRecapsRequest) returns (ListMyRecapsResponse);
+  rpc UpdateMyMonthlyRecap(UpdateMyMonthlyRecapRequest) returns (UpdateMyMonthlyRecapResponse);
+}

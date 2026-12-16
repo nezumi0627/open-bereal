@@ -1,0 +1,107 @@
+syntax = "proto3";
+
+package public.activity.v2;
+
+
+option java_package = "com.bereal.ogma.public_.activity.v2";
+import "google/protobuf/duration.proto";
+import "google/protobuf/timestamp.proto";
+import "public/media/v2.proto";
+import "public/models/v2.proto";
+
+enum EntityType {
+  ENTITY_TYPE_UNSPECIFIED = 0;
+  ENTITY_TYPE_USER = 1;
+  ENTITY_TYPE_POST = 2;
+  ENTITY_TYPE_COMMENT = 3;
+  ENTITY_TYPE_REALMOJI = 4;
+  ENTITY_TYPE_TAG = 5;
+  ENTITY_TYPE_LIKE = 6;
+  ENTITY_TYPE_MEDIA_OBJECT = 7;
+}
+
+enum ActivityCategory {
+  ACTIVITY_CATEGORY_UNSPECIFIED = 0;
+  ACTIVITY_CATEGORY_POST = 1;
+  ACTIVITY_CATEGORY_USER = 2;
+  ACTIVITY_CATEGORY_MEDIA_OBJECT = 3;
+}
+
+enum ActivityType {
+  ACTIVITY_TYPE_UNSPECIFIED = 0;
+  ACTIVITY_TYPE_POST_COMMENT = 1;
+  ACTIVITY_TYPE_POST_REALMOJI = 2;
+  ACTIVITY_TYPE_POST_TAG = 3;
+  ACTIVITY_TYPE_POST_REPOST = 4;
+  ACTIVITY_TYPE_POST_COMMENT_MENTION = 5;
+  ACTIVITY_TYPE_POST_COMMENT_FOLLOW_UP = 6;
+  ACTIVITY_TYPE_POST_FOLLOWING_NEW_POST = 7;
+  ACTIVITY_TYPE_POST_FIRST_TIME_IN_A_WHILE = 8;
+  ACTIVITY_TYPE_POST_FIRST_TIME_EVER = 9;
+  ACTIVITY_TYPE_POST_CAPTION_MENTION = 10;
+  ACTIVITY_TYPE_POST_LIKE = 11;
+  ACTIVITY_TYPE_POST_COMMENTED_OTHER_FRIEND = 12;
+  ACTIVITY_TYPE_POST_POPULAR = 13;
+  ACTIVITY_TYPE_POST_MEMORY_FOUND = 14;
+  ACTIVITY_TYPE_POST_SAME_DAY_MEMORY = 15;
+  ACTIVITY_TYPE_POST_MEMORY_REPOST = 16;
+  ACTIVITY_TYPE_USER_NUDGE_FRIEND_TO_POST_TRIGGERED = 17;
+  ACTIVITY_TYPE_POST_PUBLIC_REPOST = 18;
+  ACTIVITY_TYPE_POST_CLOSE_FRIENDS_POST = 19;
+  ACTIVITY_TYPE_COMMENT_LIKE = 20;
+  ACTIVITY_TYPE_USER_FRIEND_REQUEST_ACCEPTED = 101;
+  ACTIVITY_TYPE_USER_FRIEND_FOLLOW = 102;
+  ACTIVITY_TYPE_USER_CONTACT_JOINED = 103;
+  ACTIVITY_TYPE_USER_CONNECT_INACTIVE_NOTIFICATION = 104;
+  ACTIVITY_TYPE_USER_CONNECT_FRIENDS_WAITING_NOTIFICATION = 105;
+  ACTIVITY_TYPE_USER_CONNECT_QUOTA_RESET_NOTIFICATION = 106;
+  ACTIVITY_TYPE_USER_NUDGE_FRIEND_TO_POST = 107;
+  ACTIVITY_TYPE_MEDIA_OBJECT_COMMENT = 201;
+  ACTIVITY_TYPE_MEDIA_OBJECT_LIKE = 202;
+  ACTIVITY_TYPE_MEDIA_OBJECT_COMMENT_MENTION = 203;
+}
+
+message ActivityEntity {
+  string id = 1;
+  EntityType type = 2;
+  string owner_id = 3;
+}
+
+message Activity {
+  string id = 1;
+  ActivityType type = 2;
+  ActivityEntity main_entity = 3;
+  repeated ActivityEntity sub_entities = 4;
+  int64 extra_count = 5;
+  bool seen = 6;
+  google.protobuf.Timestamp updated_at = 7;
+  ActivityEntity super_entity = 8;
+}
+
+message GetActivityFeedResponse {
+  bytes cursor = 1;
+  repeated Activity activities = 2;
+  .public.models.v2.Entities entities = 3;
+  google.protobuf.Duration cool_down = 4;
+  repeated .public.models.v2.Moment current_moments = 5;
+  repeated .public.media.v2.MediaObject media_objects = 6;
+}
+
+message MarkActivitiesAsSeenRequest {
+  bool all = 1;
+  repeated string entity_ids = 2;
+  repeated string activity_ids = 5;
+}
+
+message MarkActivitiesAsSeenResponse {}  // empty message
+
+message GetActivityFeedRequest {
+  bytes cursor = 1;
+  bool hydrate = 2;
+  .public.models.v2.KnownEntities known_entities = 3;
+}
+
+service ActivityService {
+  rpc GetActivityFeed(GetActivityFeedRequest) returns (GetActivityFeedResponse);
+  rpc MarkActivitiesAsSeen(MarkActivitiesAsSeenRequest) returns (MarkActivitiesAsSeenResponse);
+}

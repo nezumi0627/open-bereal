@@ -1,0 +1,161 @@
+syntax = "proto3";
+
+package public.interaction.v2;
+
+
+option java_package = "com.bereal.ogma.public_.interaction.v2";
+import "google/protobuf/timestamp.proto";
+import "public/models/v2.proto";
+
+enum Surface {
+  SURFACE_UNSPECIFIED = 0;
+  SURFACE_USER_TIMELINE = 1;
+  SURFACE_POV_FEED = 2;
+  SURFACE_CHAT = 3;
+}
+
+message BatchRecordPostViewedRequest {
+  Surface surface = 1;
+  repeated ViewEvent events = 2;
+}
+
+message BatchRecordPostViewedResponse {}  // empty message
+
+message Comment {
+  string id = 1;
+  string user_id = 2;
+  string text = 3;
+  google.protobuf.Timestamp created_at = 4;
+  CommentPublicMetrics public_metrics = 5;
+  .public.models.v2.ViewerContext viewer_context = 6;
+  optional string parent_comment_id = 7;
+}
+
+message CommentIncludes {
+  repeated .public.models.v2.UserPreview users = 1;
+}
+
+message CreateCommentLikeRequest {
+  string comment_id = 1;
+  string post_id = 2;
+}
+
+message CreateCommentLikeResponse {}  // empty message
+
+message CreateCommentRequest {
+  string post_id = 1;
+  string text = 2;
+  optional string parent_comment_id = 3;
+}
+
+message CreateCommentResponse {
+  string id = 1;
+}
+
+message CreatePostLikeRequest {
+  string post_id = 1;
+}
+
+message CreatePostLikeResponse {}  // empty message
+
+message DeleteCommentLikeRequest {
+  string comment_id = 1;
+  string post_id = 2;
+}
+
+message DeleteCommentLikeResponse {}  // empty message
+
+message DeleteCommentRequest {
+  string id = 1;
+  string post_id = 2;
+}
+
+message DeleteCommentResponse {}  // empty message
+
+message DeletePostLikeRequest {
+  string post_id = 1;
+}
+
+message DeletePostLikeResponse {}  // empty message
+
+message GetPostInsightsRequest {
+  string post_id = 1;
+}
+
+message GetPostInsightsResponse {
+  PostInsights data = 1;
+}
+
+message ListCommentRepliesRequest {
+  string post_id = 1;
+  string parent_comment_id = 2;
+  string cursor = 3;
+  int64 limit = 4;
+  repeated string expansions = 5;
+  repeated string fields = 6;
+}
+
+message ListCommentRepliesResponse {
+  repeated Comment data = 1;
+  string cursor = 2;
+  CommentIncludes includes = 3;
+}
+
+message ListCommentsRequest {
+  string post_id = 1;
+  string cursor = 2;
+  int64 limit = 3;
+  repeated string expansions = 4;
+  repeated string fields = 5;
+}
+
+message ListCommentsResponse {
+  repeated Comment data = 1;
+  string cursor = 2;
+  CommentIncludes includes = 3;
+}
+
+message PostInsights {
+  int64 comment_count = 1;
+  int64 like_count = 2;
+}
+
+message PostLike {
+  string user_id = 1;
+  google.protobuf.Timestamp created_at = 2;
+}
+
+message ViewEvent {
+  string post_id = 1;
+  uint32 watch_duration_ms = 2;
+  uint32 watch_duration_percent = 3;
+  google.protobuf.Timestamp timestamp = 4;
+  string event_id = 5;
+}
+
+message CommentPublicMetrics {
+  int64 like_count = 1;
+  int64 reply_count = 2;
+}
+
+service CommentService {
+  rpc CreateComment(CreateCommentRequest) returns (CreateCommentResponse);
+  rpc CreateCommentLike(CreateCommentLikeRequest) returns (CreateCommentLikeResponse);
+  rpc DeleteComment(DeleteCommentRequest) returns (DeleteCommentResponse);
+  rpc DeleteCommentLike(DeleteCommentLikeRequest) returns (DeleteCommentLikeResponse);
+  rpc ListCommentReplies(ListCommentRepliesRequest) returns (ListCommentRepliesResponse);
+  rpc ListComments(ListCommentsRequest) returns (ListCommentsResponse);
+}
+
+service PostInsightService {
+  rpc GetPostInsights(GetPostInsightsRequest) returns (GetPostInsightsResponse);
+}
+
+service PostLikeService {
+  rpc CreatePostLike(CreatePostLikeRequest) returns (CreatePostLikeResponse);
+  rpc DeletePostLike(DeletePostLikeRequest) returns (DeletePostLikeResponse);
+}
+
+service TrackingService {
+  rpc BatchRecordPostViewed(BatchRecordPostViewedRequest) returns (BatchRecordPostViewedResponse);
+}

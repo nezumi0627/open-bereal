@@ -1,0 +1,37 @@
+syntax = "proto3";
+
+package relationship.frontendpoststate.v1;
+
+
+option java_package = "com.bereal.ogma.relationship.frontendpoststate.v1";
+import "common/core/v1.proto";
+
+message BeRealMomentPostStateResponse {
+  .common.core.v1.Id moment_id = 1;
+  MainPost main_post = 2;
+  PostSlots bonus_posts = 3;
+  PostSlots roulette_posts = 4;
+  DeletionSlots deletions = 5;
+}
+
+message DeletionSlots {
+  int32 max = 1;
+  int32 used = 2;
+}
+
+message MainPost {
+  bool taken = 1;
+  bool is_late = 2;
+  bool available = 3;
+}
+
+message PostSlots {
+  int32 max = 1;
+  int32 used = 2;
+}
+
+message PostStateResponse {
+  oneof state_response {
+    BeRealMomentPostStateResponse bereal_moment = 1;
+  }
+}

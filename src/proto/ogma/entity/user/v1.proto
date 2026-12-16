@@ -1,0 +1,590 @@
+syntax = "proto3";
+
+package entity.user.v1;
+
+
+option java_package = "com.bereal.ogma.entity.user.v1";
+import "common/core/v1.proto";
+import "google/protobuf/timestamp.proto";
+import "public/entity/v2.proto";
+import "public/models/v2.proto";
+
+enum Gender {
+  GENDER_UNSPECIFIED = 0;
+  GENDER_MALE = 1;
+  GENDER_FEMALE = 2;
+  GENDER_UNCLASSIFIED = 3;
+}
+
+enum Platform {
+  PLATFORM_UNSPECIFIED = 0;
+  PLATFORM_IOS = 1;
+  PLATFORM_ANDROID = 2;
+}
+
+enum Type {
+  TYPE_UNSPECIFIED = 0;
+  TYPE_USER = 1;
+  TYPE_REAL_PERSON = 2;
+  TYPE_REAL_BRAND = 3;
+}
+
+enum Visibility {
+  VISIBILITY_UNSPECIFIED = 0;
+  VISIBILITY_HIDDEN = 1;
+  VISIBILITY_PUBLIC = 2;
+}
+
+message EvictRequest {
+  string key = 1;
+}
+
+message EvictResponse {}  // empty message
+
+message FindUsersByUsernameRequest {
+  repeated string usernames = 1;
+}
+
+message FindUsersByUsernameResponse {
+  repeated SearchUser found_users = 1;
+}
+
+message GenUsernamesRequest {
+  string desired_username = 1;
+}
+
+message GenUsernamesResponse {
+  repeated string available_usernames = 1;
+}
+
+message GetNewUsersByRegionsRequest {
+  repeated string regions = 1;
+  string cursor = 2;
+  uint64 limit = 3;
+}
+
+message GetNewUsersByRegionsResponse {
+  repeated GetNewUsersByRegionsResponse_RegionUser users = 1;
+  string next_cursor = 2;
+}
+
+message GetOAUsersRequest {}  // empty message
+
+message GetOAUsersResponse {
+  repeated User users = 1;
+}
+
+message GetRequest {
+  string key = 1;
+}
+
+message GetResponse {
+  bool exists = 1;
+  bytes data = 2;
+}
+
+message GetStreakRequest {
+  string user_id = 1;
+}
+
+message GetStreakResponse {
+  Streak streak = 1;
+}
+
+message GetStreaksRequest {
+  repeated string user_ids = 1;
+}
+
+message GetStreaksResponse {
+  map<string, Streak> streaks = 1;
+}
+
+message GetUnmatchedHashedPhoneNumbersRequest {
+  repeated string hashed_phone_numbers = 1;
+}
+
+message GetUnmatchedHashedPhoneNumbersResponse {
+  repeated string unmatched_hashed_phone_numbers = 1;
+}
+
+message ProfileLink {
+  string link = 1;
+  string display_link = 2;
+}
+
+message ProfileLinks {
+  repeated ProfileLink links = 1;
+  google.protobuf.Timestamp updated_at = 2;
+}
+
+message ProfilePicture {
+  string path = 1;
+  string bucket = 2;
+  uint64 height = 3;
+  uint64 width = 4;
+}
+
+message Realmoji {
+  string user_id = 1;
+  string id = 2;
+  .common.core.v1.Emoji_TypeEnum type = 3;
+  bool is_enabled = 4;
+  .common.core.v1.UnresolvedMedia media = 5;
+  google.protobuf.Timestamp created_at = 6;
+}
+
+message Realmojis {
+  repeated Realmoji realmojis = 1;
+}
+
+message SearchInterestRequest {
+  string query = 1;
+  string lang = 2;
+}
+
+message SearchInterestResponse {
+  repeated .public.models.v2.Interest interests = 1;
+}
+
+message SearchUsersRequest {
+  string query = 1;
+  repeated string exclude_user_ids = 2;
+  uint64 limit = 3;
+  repeated string include_user_ids = 4;
+  bool only_oas_and_vps = 5;
+}
+
+message SearchUsersResponse {
+  repeated SearchUser users = 1;
+}
+
+message SetRequest {
+  string key = 1;
+  bytes data = 2;
+  uint64 ttl = 3;
+}
+
+message SetResponse {}  // empty message
+
+message Streak {
+  uint64 length = 1;
+  .common.core.v1.Date last_post_calendar_day = 2;
+  google.protobuf.Timestamp updated_at = 3;
+}
+
+message UpdateStreakRequest {
+  string user_id = 1;
+  uint64 length = 2;
+  .common.core.v1.Date last_post_calendar_day = 3;
+}
+
+message UpdateStreakResponse {
+  google.protobuf.Timestamp updated_at = 1;
+}
+
+message AddUserRealmojiRequest {
+  string user_id = 1;
+  .common.core.v1.Emoji_TypeEnum type = 2;
+  .common.core.v1.UnresolvedMedia media = 3;
+}
+
+message AddUserRealmojiResponse {}  // empty message
+
+message CreateUserRequest {
+  string username = 1;
+  string phone_number = 2;
+  .common.core.v1.Date birthdate = 3;
+  string region = 4;
+  optional string fullname = 5;
+  optional string language = 6;
+  optional string client_version = 7;
+  optional string device = 8;
+  optional string device_id = 9;
+  optional string timezone = 10;
+  optional Platform platform = 11;
+  optional string country_code = 12;
+  optional string bucket = 13;
+  optional Type type = 14;
+  repeated ProfileLink links = 15;
+  optional Gender gender = 16;
+}
+
+message CreateUserResponse {
+  string user_id = 1;
+}
+
+message DeleteUserRealmojiRequest {
+  string user_id = 1;
+  string id = 2;
+}
+
+message DeleteUserRealmojiResponse {}  // empty message
+
+message DeleteUserRequest {
+  string user_id = 1;
+}
+
+message DeleteUserResponse {
+  google.protobuf.Timestamp updated_at = 1;
+}
+
+message DisableUserRealmojiRequest {
+  string user_id = 1;
+  string id = 2;
+}
+
+message DisableUserRealmojiResponse {}  // empty message
+
+message GetNewUsersByRegionsResponse_RegionUser {
+  string user_id = 1;
+  string region = 2;
+}
+
+message GetUserActivityBatchRequest {
+  repeated string user_ids = 1;
+}
+
+message GetUserActivityBatchResponse {
+  map<string, GetUserActivityResponse> activities = 1;
+}
+
+message GetUserActivityRequest {
+  string user_id = 1;
+}
+
+message GetUserActivityResponse {
+  string user_id = 1;
+  google.protobuf.Timestamp last_active_at = 2;
+  google.protobuf.Timestamp last_posted_at = 3;
+}
+
+message GetUserBasicInfoBatchRequest {
+  repeated string user_ids = 1;
+}
+
+message GetUserBasicInfoBatchResponse {
+  repeated GetUserBasicInfoBatchResponse_OptionalUser users = 1;
+}
+
+message GetUserBasicInfoBatchResponse_OptionalUser {
+  UserBasicInfo basic_info = 2;
+}
+
+message GetUserBasicInfoRequest {
+  string user_id = 1;
+}
+
+message GetUserBasicInfoResponse {
+  string id = 1;
+  UserBasicInfo basic_info = 2;
+}
+
+message GetUserIDByPhoneNumberRequest {
+  string phone_number = 1;
+}
+
+message GetUserIDByPhoneNumberResponse {
+  string user_id = 1;
+  bool was_found = 2;
+}
+
+message GetUserInterestRequest {
+  string user_id = 1;
+}
+
+message GetUserInterestResponse {
+  string user_id = 1;
+  google.protobuf.Timestamp update_time = 2;
+  repeated UserInterest interests = 3;
+}
+
+message GetUserRealmojisRequest {
+  string user_id = 1;
+  bool all = 2;
+}
+
+message GetUserRealmojisResponse {
+  repeated Realmoji realmojis = 1;
+}
+
+message GetUserRequest {
+  string user_id = 1;
+  GetUserRequest_Structs structs = 2;
+  string username = 3;
+  string phone_number = 4;
+}
+
+message GetUserRequest_Structs {
+  bool profile = 2;
+  bool realmojis = 3;
+}
+
+message GetUserResponse {
+  User user = 1;
+}
+
+message InsertUserRealmojiRequest {
+  Realmoji realmoji = 1;
+  google.protobuf.Timestamp updated_at = 3;
+}
+
+message InsertUserRealmojiResponse {}  // empty message
+
+message InsertUserRequest {
+  string user_id = 1;
+  string username = 2;
+  string phone_number = 3;
+  .common.core.v1.Date birthdate = 4;
+  string region = 5;
+  optional string fullname = 6;
+  optional string language = 7;
+  optional string client_version = 8;
+  optional string device = 9;
+  optional string device_id = 10;
+  optional string timezone = 11;
+  optional Platform platform = 12;
+  optional string country_code = 13;
+  google.protobuf.Timestamp created_at = 14;
+  optional string bucket = 15;
+  optional Type type = 16;
+  repeated ProfileLink links = 17;
+  optional Visibility visibility = 18;
+  optional Gender gender = 19;
+  bool is_verified = 20;
+  bool public_profile_enabled = 21;
+}
+
+message InsertUserResponse {
+  string user_id = 1;
+}
+
+message MatchUserIDsWithHashedPhoneNumbersRequest {
+  repeated string hashed_phone_numbers = 1;
+}
+
+message MatchUserIDsWithHashedPhoneNumbersResponse {
+  map<string, string> matches = 1;
+}
+
+message MigrateUserToVerifiedProfileRequest {
+  string user_id = 1;
+}
+
+message MigrateUserToVerifiedProfileResponse {}  // empty message
+
+message PutUserInterestRequest {
+  string user_id = 1;
+  repeated string interests = 2;
+  string lang = 3;
+}
+
+message PutUserInterestResponse {
+  string user_id = 1;
+  google.protobuf.Timestamp update_time = 2;
+  repeated string interests = 3;
+}
+
+message RemoveUserPhoneNumberRequest {
+  string user_id = 1;
+}
+
+message RemoveUserPhoneNumberResponse {}  // empty message
+
+message SearchUser {
+  string user_id = 1;
+  string username = 2;
+  string fullname = 3;
+  ProfilePicture profile_picture = 4;
+  bool is_verified = 5;
+  string hashed_phone_number = 6;
+}
+
+message ToggleUserVerifiedRequest {
+  string user_id = 1;
+}
+
+message ToggleUserVerifiedResponse {
+  bool previous_verified_status = 1;
+  bool new_verified_status = 2;
+}
+
+message UpdateUserActivityRequest {
+  string user_id = 1;
+  google.protobuf.Timestamp last_active_at = 2;
+  google.protobuf.Timestamp last_posted_at = 3;
+}
+
+message UpdateUserActivityResponse {}  // empty message
+
+message UpdateUserRequest {
+  string user_id = 1;
+  UpdateUserRequest_Update update = 2;
+  UpdateUserRequest_Clear clear = 3;
+}
+
+message UpdateUserRequest_Clear {
+  bool profile_picture = 1;
+  bool birthdate = 2;
+  bool links = 3;
+}
+
+message UpdateUserRequest_Update {
+  optional string username = 1;
+  optional string phone_number = 2;
+  .common.core.v1.Date birthdate = 3;
+  optional string region = 4;
+  optional string fullname = 5;
+  optional string language = 6;
+  optional string client_version = 7;
+  optional string device = 8;
+  optional string device_id = 9;
+  optional string timezone = 10;
+  optional Platform platform = 11;
+  optional string biography = 12;
+  optional string location = 13;
+  ProfilePicture profile_picture = 14;
+  optional string bucket = 15;
+  optional Type type = 16;
+  repeated ProfileLink links = 17;
+  optional Visibility visibility = 18;
+  optional Gender gender = 19;
+  optional bool is_verified = 20;
+  optional .public.models.v2.AstroSign astro_sign = 21;
+  optional string occupation = 22;
+  optional string school = 23;
+  optional bool public_profile_enabled = 24;
+  optional bool connect_profile_enabled = 25;
+}
+
+message UpdateUserResponse {
+  google.protobuf.Timestamp updated_at = 1;
+}
+
+message User {
+  string id = 1;
+  UserProfile profile = 3;
+  repeated Realmoji realmojis = 4;
+}
+
+message UserBasicInfo {
+  string username = 1;
+  string fullname = 2;
+  ProfilePicture profile_picture = 3;
+  string biography = 4;
+  string bucket = 5;
+  string country_code = 6;
+  string region = 7;
+  Platform platform = 8;
+  string client_version = 9;
+  Type type = 10;
+  Gender gender = 11;
+  .common.core.v1.Date birthdate = 12;
+  bool is_verified = 13;
+  string location = 14;
+  google.protobuf.Timestamp created_at = 15;
+  string phone_number = 16;
+  bool public_profile_enabled = 17;
+  bool connect_profile_enabled = 18;
+  string device_id = 19;
+  string language = 20;
+}
+
+message UserExistsRequest {
+  string user_id = 1;
+}
+
+message UserExistsResponse {
+  bool exists = 1;
+}
+
+message UserInterest {
+  string id = 1;
+  string value = 2;
+}
+
+message UserProfile {
+  string username = 1;
+  string phone_number = 2;
+  .common.core.v1.Date birthdate = 3;
+  string region = 4;
+  string fullname = 5;
+  string language = 6;
+  string client_version = 7;
+  string device = 8;
+  string device_id = 9;
+  string timezone = 10;
+  Platform platform = 11;
+  string country_code = 12;
+  string bucket = 13;
+  ProfilePicture profile_picture = 14;
+  string biography = 15;
+  string location = 16;
+  google.protobuf.Timestamp created_at = 17;
+  Type type = 18;
+  repeated ProfileLink links = 19;
+  Visibility visibility = 20;
+  Gender gender = 21;
+  bool is_verified = 22;
+  optional .public.models.v2.AstroSign astro_sign = 23;
+  optional string occupation = 24;
+  optional string school = 25;
+  optional int64 graduation_year = 26;
+  repeated string interests = 27;
+  optional string location_place_id = 28;
+  optional string occupation_id = 29;
+  optional string school_id = 30;
+  bool public_profile_enabled = 31;
+  bool connect_profile_enabled = 32;
+}
+
+message UserRealmojiExistsRequest {
+  string user_id = 1;
+  .common.core.v1.Emoji_TypeEnum type = 2;
+}
+
+message UserRealmojiExistsResponse {
+  bool exists = 1;
+}
+
+service UserService {
+  rpc AddUserRealmoji(AddUserRealmojiRequest) returns (AddUserRealmojiResponse);
+  rpc CreateUser(CreateUserRequest) returns (CreateUserResponse);
+  rpc DeleteUser(DeleteUserRequest) returns (DeleteUserResponse);
+  rpc DeleteUserRealmoji(DeleteUserRealmojiRequest) returns (DeleteUserRealmojiResponse);
+  rpc DisableUserRealmoji(DisableUserRealmojiRequest) returns (DisableUserRealmojiResponse);
+  rpc FindUsersByUsername(FindUsersByUsernameRequest) returns (FindUsersByUsernameResponse);
+  rpc GenUsernames(GenUsernamesRequest) returns (GenUsernamesResponse);
+  rpc GetNewUsersByRegions(GetNewUsersByRegionsRequest) returns (GetNewUsersByRegionsResponse);
+  rpc GetOAUsers(GetOAUsersRequest) returns (GetOAUsersResponse);
+  rpc GetStreak(GetStreakRequest) returns (GetStreakResponse);
+  rpc GetStreaks(GetStreaksRequest) returns (GetStreaksResponse);
+  rpc GetUnmatchedHashedPhoneNumbers(GetUnmatchedHashedPhoneNumbersRequest) returns (GetUnmatchedHashedPhoneNumbersResponse);
+  rpc GetUser(GetUserRequest) returns (GetUserResponse);
+  rpc GetUserActivity(GetUserActivityRequest) returns (GetUserActivityResponse);
+  rpc GetUserActivityBatch(GetUserActivityBatchRequest) returns (GetUserActivityBatchResponse);
+  rpc GetUserBasicInfo(GetUserBasicInfoRequest) returns (GetUserBasicInfoResponse);
+  rpc GetUserBasicInfoBatch(GetUserBasicInfoBatchRequest) returns (GetUserBasicInfoBatchResponse);
+  rpc GetUserIDByPhoneNumber(GetUserIDByPhoneNumberRequest) returns (GetUserIDByPhoneNumberResponse);
+  rpc GetUserInterest(GetUserInterestRequest) returns (GetUserInterestResponse);
+  rpc GetUserRealmojis(GetUserRealmojisRequest) returns (GetUserRealmojisResponse);
+  rpc InsertUser(InsertUserRequest) returns (InsertUserResponse);
+  rpc InsertUserRealmoji(InsertUserRealmojiRequest) returns (InsertUserRealmojiResponse);
+  rpc MatchUserIDsWithHashedPhoneNumbers(MatchUserIDsWithHashedPhoneNumbersRequest) returns (MatchUserIDsWithHashedPhoneNumbersResponse);
+  rpc MigrateUserToVerifiedProfile(MigrateUserToVerifiedProfileRequest) returns (MigrateUserToVerifiedProfileResponse);
+  rpc PutUserInterest(PutUserInterestRequest) returns (PutUserInterestResponse);
+  rpc RemoveUserPhoneNumber(RemoveUserPhoneNumberRequest) returns (RemoveUserPhoneNumberResponse);
+  rpc SearchInterest(SearchInterestRequest) returns (SearchInterestResponse);
+  rpc SearchOccupation(.public.entity.v2.SearchOccupationRequest) returns (.public.entity.v2.SearchOccupationResponse);
+  rpc SearchSchool(.public.entity.v2.SearchSchoolRequest) returns (.public.entity.v2.SearchSchoolResponse);
+  rpc SearchUsers(SearchUsersRequest) returns (SearchUsersResponse);
+  rpc SetAstroSign(.public.entity.v2.SetAstroSignRequest) returns (.public.entity.v2.SetAstroSignResponse);
+  rpc SetLocation(.public.entity.v2.SetLocationRequest) returns (.public.entity.v2.SetLocationResponse);
+  rpc SetOccupation(.public.entity.v2.SetOccupationRequest) returns (.public.entity.v2.SetOccupationResponse);
+  rpc SetSchool(.public.entity.v2.SetSchoolRequest) returns (.public.entity.v2.SetSchoolResponse);
+  rpc ToggleUserVerified(ToggleUserVerifiedRequest) returns (ToggleUserVerifiedResponse);
+  rpc UpdateStreak(UpdateStreakRequest) returns (UpdateStreakResponse);
+  rpc UpdateUser(UpdateUserRequest) returns (UpdateUserResponse);
+  rpc UpdateUserActivity(UpdateUserActivityRequest) returns (UpdateUserActivityResponse);
+  rpc UserExists(UserExistsRequest) returns (UserExistsResponse);
+  rpc UserRealmojiExists(UserRealmojiExistsRequest) returns (UserRealmojiExistsResponse);
+}

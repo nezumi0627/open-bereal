@@ -1,0 +1,196 @@
+syntax = "proto3";
+
+package public.home.v2;
+
+
+option java_package = "com.bereal.ogma.public_.home.v2";
+import "google/protobuf/duration.proto";
+import "google/protobuf/timestamp.proto";
+import "public/models/v2.proto";
+
+message GetHomeFeedRequest {
+  bytes cursor = 1;  // opaque : echo the previous response's cursor to advance
+  .public.models.v2.CursorDirection direction = 2;
+  .public.models.v2.KnownEntities known_entities = 3;  // posts/users the client already has
+  .public.models.v2.HydratationWindow hydratation_window = 4;
+  GetHomeFeedRequest_GraphsHashes graphs_hashes = 6;
+  .public.models.v2.HydrationSize hydration_size = 7;
+  bool hydration_full_feed = 8;  // true => return the complete feed
+  GetHomeFeedRequest_Adn adn = 9;
+  repeated .public.models.v2.ExtraFeature extra_features = 10;
+  string refresh_mode = 11;  // e.g. "polling"
+  GetHomeFeedRequest_GraphChangedFlags graph_changed_flags = 12;
+  VPInjectionInput vp_injection_input = 13;
+  repeated string seen_posts = 14;
+  bool auto_hard_refresh_on_new_moment = 15;
+}
+
+message GetHomeFeedRequest_Adn {
+  bool insert = 1;
+  bool invalidate_cache = 2;
+  int32 first_idx = 3;
+  int32 period = 4;
+  optional string ifa = 5;
+  optional string ifv = 6;
+  .public.models.v2.GeoPoint location = 7;
+  optional bool test = 8;
+  string consent = 9;
+  string sdk_version = 10;
+  .public.models.v2.GeoOverride geo_override = 11;
+}
+
+message GetHomeFeedRequest_GraphsHashes {
+  string friends = 1;
+  string follow = 2;
+  string block = 3;
+}
+
+message GetHomeFeedRequest_GraphChangedFlags {
+  bool friends = 1;
+  bool follow = 2;
+  bool block = 3;
+}
+
+message GetHomeFeedResponse {
+  bytes cursor = 1;  // opaque of SignedGetHomeFeedCursor
+  .public.models.v2.Entities entities = 2;
+  repeated .public.models.v2.Relationship relationships = 3;
+  repeated GetHomeFeedResponse_Operation operations = 4;
+  repeated .public.models.v2.Error errors = 5;
+  repeated .public.models.v2.GraphType complete_graphs = 6;
+  int32 author_count = 7;
+  map<string, .public.models.v2.TrackingItem> tracking_plan = 8;
+  map<string, SocialContext> post_social_context = 9;
+  VPInjectionOutput vp_injection_output = 10;
+}
+
+message GetHomeFeedResponse_Operation {
+  GetHomeFeedResponse_Operation_Add add = 1;
+  GetHomeFeedResponse_Operation_Delete delete = 2;
+  GetHomeFeedResponse_Operation_Clear clear = 3;
+  GetHomeFeedResponse_Operation_Terminate terminate = 4;
+}
+
+message GetHomeFeedResponse_Operation_Add {
+  repeated GetHomeFeedResponse_Operation_Post posts = 1;
+  GetHomeFeedResponse_Operation_Ad ad = 2;
+}
+
+message GetHomeFeedResponse_Operation_Post {
+  string id = 1;
+  bool is_seen = 2;
+  bool is_sponsored = 3;
+}
+
+message GetHomeFeedResponse_Operation_Delete {
+  repeated GetHomeFeedResponse_Operation_Post posts = 1;
+}
+
+message GetHomeFeedResponse_Operation_Clear {}  // empty message
+
+message GetHomeFeedResponse_Operation_Terminate {
+  google.protobuf.Duration timeout = 1;
+}
+
+message SignedGetHomeFeedCursor {
+  bytes cursor = 1;  // opaque of GetHomeFeedCursor
+  string signature = 2;
+}
+
+message GetHomeFeedCursor {
+  int32 version = 1;
+  string moment_id = 2;
+  string last_seen_post_id = 4;
+  GetHomeFeedCursor_Graphs graphs = 5;
+  google.protobuf.Timestamp last_polling_at = 6;
+}
+
+message GetHomeFeedCursor_Graphs {
+  GetHomeFeedCursor_Graphs_Graph friends = 1;
+  GetHomeFeedCursor_Graphs_Graph follow = 2;
+  GetHomeFeedCursor_Graphs_Graph block = 3;
+}
+
+message GetHomeFeedCursor_Graphs_Graph {
+  repeated GetHomeFeedCursor_Graphs_Graph_User users = 1;
+  google.protobuf.Timestamp created_at = 2;
+  string hash = 3;
+}
+
+message GetHomeFeedCursor_Graphs_Graph_User {
+  string id = 1;
+}
+
+message GetMyStateCursor {
+  int32 version = 1;
+  string moment_id = 2;
+}
+
+message GetMyStateRequest {
+  bytes cursor = 1;
+  .public.models.v2.KnownEntities known_entities = 2;
+}
+
+message GetMyStateResponse {
+  bytes cursor = 1;
+  .public.models.v2.Entities entities = 2;
+  .public.models.v2.Moment moment = 4;
+  repeated .public.models.v2.Relationship relationships = 5;
+  repeated .public.models.v2.Error errors = 6;
+  google.protobuf.Duration cooldown = 7;
+  repeated string post_ids = 8;
+  int32 remaining_posts = 9;
+}
+
+message GetUserSameDayMemoryRequest {
+  string timezone = 2;
+}
+
+message GetUserSameDayMemoryResponse {
+  .public.models.v2.Post memory = 1;
+}
+
+message GetWhatYouMissedRequest {
+  .public.models.v2.KnownEntities known_entities = 3;
+  int32 limit = 4;
+}
+
+message GetWhatYouMissedResponse {
+  repeated string post_ids = 1;
+  .public.models.v2.Entities entities = 2;
+}
+
+message MarkPostsAsSeenRequest {
+  repeated string post_ids = 1;
+}
+
+message MarkPostsAsSeenResponse {}  // empty message
+
+message SocialContext {
+  repeated string sample_reposted_by = 1;
+  int64 reposted_by_count = 2;
+}
+
+message VPInjectionInput {
+  bool enabled = 1;
+  bytes cursor = 2;
+}
+
+message VPInjectionOutput {
+  bytes cursor = 1;
+  repeated string post_ids = 2;
+}
+
+message GetHomeFeedResponse_Operation_Ad {
+  string id = 1;
+}
+
+service FeedService {
+  rpc GetHomeFeed(GetHomeFeedRequest) returns (GetHomeFeedResponse);
+  rpc GetUserSameDayMemory(GetUserSameDayMemoryRequest) returns (GetUserSameDayMemoryResponse);
+  rpc MarkPostsAsSeen(MarkPostsAsSeenRequest) returns (MarkPostsAsSeenResponse);
+}
+
+service StateService {
+  rpc GetMyState(GetMyStateRequest) returns (GetMyStateResponse);
+}

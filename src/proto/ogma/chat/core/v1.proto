@@ -1,0 +1,763 @@
+syntax = "proto3";
+
+package chat.core.v1;
+
+
+option java_package = "com.bereal.ogma.chat.core.v1";
+import "common/core/v1.proto";
+import "entity/post/v1.proto";
+import "google/protobuf/timestamp.proto";
+import "public/models/v2.proto";
+
+enum AudioType {
+  AUDIO_TYPE_UNKNOWN = 0;
+  AUDIO_TYPE_PODCAST = 1;
+  AUDIO_TYPE_TRACK = 2;
+}
+
+enum BodyReferenceType {
+  BODY_REFERENCE_TYPE_UNSPECIFIED = 0;
+  BODY_REFERENCE_TYPE_MEDIA = 1;
+  BODY_REFERENCE_TYPE_MESSAGE = 2;
+}
+
+enum BodyType {
+  BODY_TYPE_UNSPECIFIED = 0;
+  BODY_TYPE_TEXT = 1;
+  BODY_TYPE_POST = 2;
+  BODY_TYPE_REALMOJI = 3;
+  BODY_TYPE_MEMORIES_SHARE = 4;
+  BODY_TYPE_PRESENCE = 5;
+  BODY_TYPE_TYPING = 6;
+  BODY_TYPE_CONVERSATION_CREATED = 7;
+  BODY_TYPE_CHAT_INSTANT_REALMOJI = 8;
+  BODY_TYPE_CHAT_POST = 9;
+  BODY_TYPE_DELETED = 10;
+  BODY_TYPE_SYSTEM_UPDATE_CONVERSATION = 11;
+  BODY_TYPE_SYSTEM_CREATE_CONVERSATION = 12;
+  BODY_TYPE_MOMENT = 14;
+  BODY_TYPE_MOMENT_POST = 15;
+  BODY_TYPE_SYSTEM_DELETED_MESSAGE = 16;
+  BODY_TYPE_MOMENT_EVENT = 17;
+  BODY_TYPE_REACTION = 18;
+  BODY_TYPE_REACTION_DELETED = 19;
+  BODY_TYPE_MEDIA = 20;
+  BODY_TYPE_CHAT_IMAGE = 21;
+  BODY_TYPE_VOICE_NOTE = 22;
+  BODY_TYPE_CHAT_VIDEO = 23;
+  BODY_TYPE_CHAT_MEDIA_COLLECTION = 24;
+  BODY_TYPE_SYSTEM_UPDATED_MESSAGE = 25;
+  BODY_TYPE_SYSTEM_POST_TAG = 26;
+  BODY_TYPE_SYSTEM_POST_UNTAG = 27;
+  BODY_TYPE_MEDIA_OBJECT = 28;
+}
+
+enum ConversationRank {
+  CONVERSATION_RANK_UNSPECIFIED = 0;
+  CONVERSATION_RANK_FAVORITE = 1;
+  CONVERSATION_RANK_MEH = 2;
+}
+
+enum ConversationStatus {
+  CONVERSATION_STATUS_UNSPECIFIED = 0;
+  CONVERSATION_STATUS_ACCEPTED = 1;
+  CONVERSATION_STATUS_REQUESTED = 2;
+}
+
+enum ConversationType {
+  CONVERSATION_TYPE_UNSPECIFIED = 0;
+  CONVERSATION_TYPE_DIRECT = 1;
+  CONVERSATION_TYPE_GROUP = 2;
+  CONVERSATION_TYPE_INVITE = 3;
+}
+
+enum GetMessagesRequest_Direction {
+  DIRECTION_UNSPECIFIED = 0;
+  DIRECTION_FORWARDS = 1;
+  DIRECTION_BACKWARDS = 2;
+}
+
+enum MomentFrequency {
+  MOMENT_FREQUENCY_NONE = 0;
+  MOMENT_FREQUENCY_DAILY = 1;
+  MOMENT_FREQUENCY_BIWEEKLY = 2;
+  MOMENT_FREQUENCY_WEEKLY = 3;
+}
+
+enum MusicProvider {
+  MUSIC_PROVIDER_UNKNOWN = 0;
+  MUSIC_PROVIDER_SPOTIFY = 1;
+  MUSIC_PROVIDER_APPLE = 2;
+}
+
+enum MusicVisibility {
+  MUSIC_VISIBILITY_UNKNOWN = 0;
+  MUSIC_VISIBILITY_PUBLIC = 1;
+  MUSIC_VISIBILITY_PRIVATE = 2;
+}
+
+enum NotificationMessageCategory {
+  NOTIFICATION_MESSAGE_CATEGORY_UNSPECIFIED = 0;
+  NOTIFICATION_MESSAGE_CATEGORY_CHAT_MESSAGE = 1;
+  NOTIFICATION_MESSAGE_CATEGORY_CHAT_INVITE = 2;
+}
+
+enum TagType {
+  TAG_TYPE_UNSPECIFIED = 0;
+  TAG_TYPE_TAG = 1;
+  TAG_TYPE_MENTION = 2;
+}
+
+enum TextFormatSegment_TypeEnum {
+  TYPE_UNSPECIFIED = 0;
+  TYPE_NORMAL = 1;
+  TYPE_BOLD = 2;
+  TYPE_ITALIC = 3;
+}
+
+enum UpdateParticipantsAction {
+  UPDATE_PARTICIPANTS_ACTION_UNSPECIFIED = 0;
+  UPDATE_PARTICIPANTS_ACTION_ADD = 1;
+  UPDATE_PARTICIPANTS_ACTION_LEAVE = 2;
+  UPDATE_PARTICIPANTS_ACTION_KICK = 3;
+  UPDATE_PARTICIPANTS_ACTION_MAKE_ADMIN = 4;
+  UPDATE_PARTICIPANTS_ACTION_REMOVE_ADMIN = 5;
+}
+
+message AcceptConversationRequest {
+  string id = 1;
+}
+
+message AcceptConversationResponse {
+  string id = 1;
+}
+
+message BlockedUserExceptionOperation {
+  bool enter_chat = 1;
+}
+
+message Body {
+  BodyType type = 1;
+  bytes contents = 2;
+  repeated BodyReference references = 3;
+}
+
+message BodyEmojiReference {
+  string emoji = 1;
+}
+
+message BodyMediaReference {
+  string id = 1;
+  string url = 2;
+  string signature = 3;
+  string mime_type = 4;
+  oneof info {
+    ImageInfo image = 10;
+    VideoInfo video = 11;
+    VoiceNoteInfo voice_note = 12;
+  }
+}
+
+message BodyMessageReference {
+  uint64 seq_num = 1;
+}
+
+message BodyMusicReference {
+  string isrc = 1;
+  string track = 2;
+  string artist = 3;
+  string artwork = 4;
+  string preview = 5;
+  string open_url = 6;
+  MusicVisibility visibility = 7;
+  MusicProvider provider = 8;
+  string provider_id = 9;
+  AudioType audio_type = 10;
+}
+
+message BodyPostReference {
+  string post_id = 1;
+  string owner_id = 2;
+  string owner_username = 3;
+  .entity.post.v1.PostType post_type = 4;
+}
+
+message BodyReference {
+  oneof ref {
+    BodyMediaReference media = 1;
+    BodyMessageReference msg = 2;
+    BodyPostReference post = 3;
+    BodyMusicReference music = 4;
+    BodyRealmojiReference realmoji = 5;
+    BodyEmojiReference emoji = 6;
+  }
+}
+
+message BodyReferenceList {
+  repeated BodyReference refs = 1;
+}
+
+message ClearConversationRequest {
+  .common.core.v1.Id conversation_id = 1;
+  uint64 seq_num = 2;
+}
+
+message ClearConversationResponse {}  // empty message
+
+message Color {
+  float red = 1;
+  float green = 2;
+  float blue = 3;
+  optional float alpha = 4;
+}
+
+message ConversationFeedItem {
+  .common.core.v1.Id conversation_id = 1;
+  google.protobuf.Timestamp last_update_time = 2;
+  BodyType last_message_body_type = 3;
+  uint64 current_seq_num = 4;
+  uint64 cleared_at_seq_num = 5;
+  uint64 conversation_version = 6;
+  bool show_blocked_popup = 7;
+  bool inactive = 8;
+  ConversationStatus status = 9;
+  OngoingMoment ongoing_moment = 10;
+}
+
+message CreateConversationContent {
+  .common.core.v1.UserId creator = 1;
+  repeated .common.core.v1.UserId other_participants = 2;
+}
+
+message CreateConversationRequest {
+  ConversationType type = 1;
+  repeated .common.core.v1.UserId participants = 3;
+  string conversation_name = 4;
+  MomentFrequency moment_frequency = 5;
+  Color color = 6;
+  string emoji = 7;
+  ConversationRank rank = 8;
+}
+
+message CreateConversationResponse {
+  Conversation conversation = 1;
+  repeated SentInvite sent_invites = 2;
+}
+
+message CreateInviteRequest {
+  .common.core.v1.Id conversation_id = 1;
+  .common.core.v1.UserId to_invite = 2;
+}
+
+message CreateInviteResponse {
+  SentInvite sent_invite = 1;
+}
+
+message CreateInvitesRequest {
+  .common.core.v1.Id conversation_id = 1;
+  repeated .common.core.v1.UserId to_invite = 2;
+}
+
+message CreateInvitesResponse {
+  repeated SentInvite sent_invites = 1;
+}
+
+message DeleteMessageRequest {
+  uint64 seq_num = 1;
+  .common.core.v1.Id conversation_id = 4;
+}
+
+message DeleteMessageResponse {}  // empty message
+
+message DeletedContent {}  // empty message
+
+message DeletedMessageContent {
+  uint64 seq_num = 1;
+}
+
+message Envelope {
+  Header header = 1;
+  Body body = 2;
+  uint64 seq_num = 3;
+  google.protobuf.Timestamp created_at = 4;
+  repeated Reaction reactions = 5;
+  bool is_edited = 6;
+}
+
+message GetConversationFeedRequest {
+  SyncToken sync_token = 1;
+  int32 page_size = 2;
+  optional ConversationType conversation_type = 3;
+  optional ConversationStatus status = 4;
+}
+
+message GetConversationFeedResponse {
+  repeated ConversationFeedItem feed_items = 1;
+  bool has_more = 2;
+  uint32 num_unread_invites = 3;
+  uint32 num_total_invites = 4;
+  uint32 requested_conv_count = 5;
+}
+
+message GetConversationsByIdRequest {
+  repeated .common.core.v1.Id conversations_ids = 1;
+  bool hydrate_user_profiles = 2;
+}
+
+message GetConversationsByIdResponse {
+  repeated Conversation conversations = 1;
+  repeated .public.models.v2.User users = 2;
+}
+
+message GetInviteLinkRequest {
+  .common.core.v1.Id conversation_id = 1;
+}
+
+message GetInviteLinkResponse {
+  InviteLink link = 1;
+}
+
+message GetMessagesRequest {
+  uint64 latest_seq_num = 1;
+  uint64 page_size = 2;
+  GetMessagesRequest_Direction direction = 3;
+  .common.core.v1.Id conversation_id = 4;
+  repeated BodyType filter_for_body_types = 5;
+}
+
+message GetMessagesResponse {
+  repeated Envelope envelopes = 1;
+  bool has_more = 2;
+  map<uint64, Envelope> referenced_message = 3;
+}
+
+message GetPendingInvitesRequest {}  // empty message
+
+message GetPendingInvitesResponse {
+  repeated PendingInvite invites = 1;
+}
+
+message GetRelatedMessagesWithRefRequest {
+  uint64 seq_num = 1;
+  .common.core.v1.Id conversation_id = 2;
+  BodyType type = 3;
+}
+
+message GetRelatedMessagesWithRefResponse {
+  repeated Envelope envelopes = 1;
+}
+
+message GetSentInvitesRequest {
+  .common.core.v1.Id conversation_id = 1;
+}
+
+message GetSentInvitesResponse {
+  repeated SentInvite invites = 1;
+}
+
+message GetUserPrefsRequest {
+  .common.core.v1.Id conversation_id = 1;
+}
+
+message GetUserPrefsResponse {
+  UserPrefs prefs = 1;
+}
+
+message HandleInviteRequest {
+  .common.core.v1.Id conversation_id = 1;
+  oneof op {
+    HandleInviteRequest_AcceptOp accept = 2;
+    HandleInviteRequest_RejectOp reject = 3;
+    HandleInviteRequest_RevokeOp revoke = 4;
+  }
+}
+
+message HandleInviteRequest_AcceptOp {
+  repeated .common.core.v1.Id to_leave_ids = 1;
+}
+
+message HandleInviteRequest_RejectOp {}  // empty message
+
+message HandleInviteRequest_RevokeOp {
+  .common.core.v1.UserId invited_user_id = 1;
+}
+
+message HandleInviteResponse {
+  Conversation conversation = 1;
+}
+
+message Header {
+  .common.core.v1.Id conversation_id = 1;
+  .common.core.v1.UserId user_id = 2;
+}
+
+message ImageInfo {
+  uint32 width = 1;
+  uint32 height = 2;
+  string blurhash = 3;
+}
+
+message InstantRealmojiContent {}  // empty message
+
+message InviteLink {
+  .common.core.v1.Id conversation_id = 1;
+  .common.core.v1.Id link_id = 2;
+  string qr_code_image_url = 3;
+  .common.core.v1.UserId creator_user_id = 4;
+  google.protobuf.Timestamp created_at = 5;
+  string share_url = 6;
+  string display_url = 7;
+}
+
+message JoinByInviteLinkRequest {
+  .common.core.v1.Id conversation_id = 1;
+  .common.core.v1.Id link_id = 2;
+  repeated .common.core.v1.Id to_leave_ids = 3;
+}
+
+message JoinByInviteLinkResponse {
+  Conversation conversation = 1;
+}
+
+message MediaContent {
+  uint32 media_ref = 1;
+  uint32 media_thumbnail_ref = 2;
+}
+
+message MomentContent {
+  .common.core.v1.Id moment_id = 1;
+  google.protobuf.Timestamp start_at = 2;
+  google.protobuf.Timestamp end_at = 3;
+  repeated .common.core.v1.UserId participants = 4;
+  google.protobuf.Timestamp exclusive_until = 5;
+}
+
+message MomentEventContent {
+  .common.core.v1.Id moment_id = 1;
+  uint32 moment_ref = 2;
+  uint32 post_ref = 3;
+  bool is_first = 4;
+  bool is_ontime = 5;
+  bool is_late = 6;
+}
+
+message MomentPostContent {
+  .common.core.v1.Id moment_id = 1;
+  google.protobuf.Timestamp taken_at = 2;
+  int64 retake_counter = 3;
+  bool is_late = 4;
+  MomentPostContent_Location location = 5;
+  string caption = 6;
+  int32 moment_ref = 10;
+  int32 front_camera_ref = 11;
+  int32 back_camera_ref = 12;
+  int32 music_opt_ref = 13;
+}
+
+message MomentPostContent_Location {
+  float latitude = 1;
+  float longitude = 2;
+}
+
+message PendingInvite {
+  .common.core.v1.UserId from = 1;
+  google.protobuf.Timestamp created_at = 2;
+  PreviewConversation conversation = 3;
+}
+
+message PostContent {}  // empty message
+
+message PostTagContent {
+  string post_id = 1;
+  string post_owner_user_id = 2;
+  string tagged_user_id = 3;
+  TagType tag_type = 4;
+}
+
+message PreviewConversation {
+  .common.core.v1.Id conversation_id = 1;
+  string name = 2;
+  Color color = 3;
+  string emoji = 4;
+  repeated .common.core.v1.UserId participant_ids = 5;
+  optional string picture_url = 6;
+}
+
+message RankConversationRequest {
+  .common.core.v1.Id conversation_id = 1;
+  ConversationRank new_rank = 2;
+}
+
+message RankConversationResponse {}  // empty message
+
+message Reaction {
+  string user_id = 1;
+  string emoji = 2;
+  string url = 3;
+  google.protobuf.Timestamp created_at = 4;
+}
+
+message ReactionContent {}  // empty message
+
+message ReactionDeletedContent {}  // empty message
+
+message RealmojiContent {
+  string emoji = 2;
+}
+
+message ResetInviteLinkRequest {
+  .common.core.v1.Id conversation_id = 1;
+}
+
+message ResetInviteLinkResponse {
+  InviteLink link = 1;
+}
+
+message SendDeduplicationInfo {
+  uint32 id = 1;
+  bool is_retry = 2;
+}
+
+message SendEnvelope {
+  Header header = 1;
+  Body body = 2;
+}
+
+message SendMessageRequest {
+  SendEnvelope envelope = 1;
+  SendDeduplicationInfo deduplication_info = 2;
+}
+
+message SendMessageResponse {
+  uint64 created_seq_num = 1;
+}
+
+message SentInvite {
+  .common.core.v1.UserId from = 1;
+  .common.core.v1.UserId to = 2;
+  google.protobuf.Timestamp created_at = 3;
+}
+
+message SyncToken {
+  google.protobuf.Timestamp timestamp = 1;
+  .common.core.v1.Id conversation_id = 2;
+}
+
+message TextContent {
+  string text = 1;
+  repeated TextFormatSegment format_segments = 2;
+}
+
+message TextFormatSegment {
+  TextFormatSegment_TypeEnum type = 1;
+  uint32 start = 2;
+  uint32 stop = 3;
+}
+
+message Thumbnail {
+  string url = 1;
+  string signature = 2;
+  string mime_type = 3;
+  uint32 width = 4;
+  uint32 height = 5;
+  string blurhash = 6;
+}
+
+message TriggerMomentRequest {
+  .common.core.v1.Id conversation_id = 1;
+}
+
+message TriggerMomentResponse {
+  .common.core.v1.Id moment_id = 1;
+}
+
+message UpdateConversationContent {
+  .common.core.v1.UserId requester_id = 1;
+  uint64 conversation_version = 2;
+  oneof operation {
+    UpdateParticipantsOperation update_participants = 3;
+    UpdateNameOperation update_name = 4;
+    UpdateMomentFrequencyOperation update_frequency = 5;
+    UpdateSettingsOperation update_settings = 6;
+  }
+}
+
+message UpdateConversationRequest {
+  .common.core.v1.Id conversation_id = 1;
+  oneof operation {
+    UpdateParticipantsOperation update_participants = 2;
+    UpdateNameOperation update_name = 3;
+    BlockedUserExceptionOperation blocked_user_exception = 4;
+    UpdateMomentFrequencyOperation update_moment_frequency = 5;
+    UpdateSettingsOperation update_settings = 6;
+  }
+}
+
+message UpdateConversationResponse {
+  repeated Envelope envelopes = 1;
+  Conversation conversation = 2;
+}
+
+message UpdateMessageDeleteOperation {
+  bool for_everyone = 1;
+}
+
+message UpdateMessageRequest {
+  .common.core.v1.Id conversation_id = 1;
+  uint64 seq_num = 2;
+  oneof op {
+    UpdateMessageDeleteOperation delete = 3;
+    UpdateMessageSaveOperation save = 4;
+  }
+}
+
+message UpdateMessageResponse {
+  Envelope created_envelope = 1;
+}
+
+message UpdateMessageSaveOperation {
+  bytes contents = 1;
+}
+
+message UpdateMomentFrequencyOperation {
+  MomentFrequency new_frequency = 1;
+}
+
+message UpdateNameOperation {
+  string new_name = 1;
+}
+
+message UpdateParticipantsOperation {
+  UpdateParticipantsAction action = 1;
+  repeated .common.core.v1.UserId participants = 2;
+}
+
+message UpdateSettingsOperation {
+  optional string new_name = 1;
+  optional MomentFrequency new_frequency = 2;
+  Color new_color = 3;
+  optional string new_emoji = 4;
+  optional string new_picture_url = 5;
+}
+
+message UpdateUserPrefsRequest {
+  .common.core.v1.Id conversation_id = 1;
+  optional bool mute_moments = 10;
+  optional bool mute_messages = 11;
+  optional bool mute_comments = 12;
+  optional bool mute_realmojis = 13;
+}
+
+message UpdateUserPrefsResponse {}  // empty message
+
+message UpdatedMessageContent {
+  uint64 seq_num = 1;
+  bytes content = 2;
+  string sender_user_id = 3;
+  BodyType body_type = 4;
+}
+
+message UserPrefs {
+  bool mute_moments = 10;
+  bool mute_messages = 11;
+  bool mute_comments = 12;
+  bool mute_realmojis = 13;
+}
+
+message VideoInfo {
+  uint32 width = 1;
+  uint32 height = 2;
+  uint32 duration_ms = 3;
+  Thumbnail thumbnail = 4;
+}
+
+message ViewInviteLinkRequest {
+  .common.core.v1.Id link_id = 1;
+}
+
+message ViewInviteLinkResponse {
+  PendingInvite invite = 1;
+  bool can_join = 2;
+}
+
+message VoiceNoteContent {
+  int64 duration_ms = 1;
+  bytes waveform = 2;
+  int64 size_bytes = 3;
+}
+
+message VoiceNoteInfo {
+  uint32 duration_ms = 1;
+  bytes waveform_pcm8 = 2;
+}
+
+message BodyRealmojiReference {
+  string emoji = 2;
+  string url = 3;
+}
+
+message ChatVideoContent {
+  int64 duration_ms = 1;
+  int64 size_bytes = 2;
+}
+
+message Conversation {
+  ConversationType type = 1;
+  .common.core.v1.Id conversation_id = 2;
+  .common.core.v1.UserId owner = 3;
+  repeated .common.core.v1.UserId participants = 4;
+  string conversation_name = 5;
+  google.protobuf.Timestamp created_at = 6;
+  uint64 seq_num = 7;
+  uint64 version = 8;
+  uint64 cleared_at_seq_num = 9;
+  repeated .common.core.v1.UserId admins = 10;
+  MomentFrequency moment_frequency = 11;
+  bool is_frozen = 12;
+  Color color = 14;
+  string emoji = 15;
+  repeated ConversationRank participants_rank = 16;
+  uint64 moment_at_seq_num = 18;
+  ConversationStatus status = 19;
+  optional string picture_url = 20;
+}
+
+message OngoingMoment {
+  .common.core.v1.Id moment_id = 1;
+  uint64 moment_message_seq = 2;
+  google.protobuf.Timestamp start_at = 3;
+  google.protobuf.Timestamp end_at = 4;
+  google.protobuf.Timestamp exclusive_until = 5;
+}
+
+message PushSentInvite {
+  .common.core.v1.UserId from = 1;
+  google.protobuf.Timestamp created_at = 3;
+  PreviewConversation conversation = 5;
+}
+
+service ChatCoreService {
+  rpc AcceptConversation(AcceptConversationRequest) returns (AcceptConversationResponse);
+  rpc ClearConversation(ClearConversationRequest) returns (ClearConversationResponse);
+  rpc CreateConversation(CreateConversationRequest) returns (CreateConversationResponse);
+  rpc CreateInvite(CreateInviteRequest) returns (CreateInviteResponse);
+  rpc CreateInvites(CreateInvitesRequest) returns (CreateInvitesResponse);
+  rpc GetConversationFeed(GetConversationFeedRequest) returns (GetConversationFeedResponse);
+  rpc GetConversationsById(GetConversationsByIdRequest) returns (GetConversationsByIdResponse);
+  rpc GetInviteLink(GetInviteLinkRequest) returns (GetInviteLinkResponse);
+  rpc GetMessages(GetMessagesRequest) returns (GetMessagesResponse);
+  rpc GetPendingInvites(GetPendingInvitesRequest) returns (GetPendingInvitesResponse);
+  rpc GetRelatedMessagesWithRef(GetRelatedMessagesWithRefRequest) returns (GetRelatedMessagesWithRefResponse);
+  rpc GetSentInvites(GetSentInvitesRequest) returns (GetSentInvitesResponse);
+  rpc GetUserPrefs(GetUserPrefsRequest) returns (GetUserPrefsResponse);
+  rpc HandleInvite(HandleInviteRequest) returns (HandleInviteResponse);
+  rpc JoinByInviteLink(JoinByInviteLinkRequest) returns (JoinByInviteLinkResponse);
+  rpc RankConversation(RankConversationRequest) returns (RankConversationResponse);
+  rpc ResetInviteLink(ResetInviteLinkRequest) returns (ResetInviteLinkResponse);
+  rpc SendMessage(SendMessageRequest) returns (SendMessageResponse);
+  rpc TriggerMoment(TriggerMomentRequest) returns (TriggerMomentResponse);
+  rpc UpdateConversation(UpdateConversationRequest) returns (UpdateConversationResponse);
+  rpc UpdateMessage(UpdateMessageRequest) returns (UpdateMessageResponse);
+  rpc UpdateUserPrefs(UpdateUserPrefsRequest) returns (UpdateUserPrefsResponse);
+  rpc ViewInviteLink(ViewInviteLinkRequest) returns (ViewInviteLinkResponse);
+}

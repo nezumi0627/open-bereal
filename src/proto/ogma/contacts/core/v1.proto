@@ -1,0 +1,66 @@
+syntax = "proto3";
+
+package contacts.core.v1;
+
+
+option java_package = "com.bereal.ogma.contacts.core.v1";
+import "common/client/v1.proto";
+import "common/core/v1.proto";
+
+enum SocialProof {
+  SOCIAL_PROOF_UNSPECIFIED = 0;
+  SOCIAL_PROOF_MUTUAL_FRIENDS = 1;
+  SOCIAL_PROOF_MUTUAL_CONTACTS = 2;
+  SOCIAL_PROOF_DORMANT_FRIEND = 3;
+  SOCIAL_PROOF_ACTIVE_USER = 4;
+}
+
+message DeleteRequest {
+  repeated string contacts = 1;
+}
+
+message DeleteResponse {}  // empty message
+
+message FriendSuggestion {
+  .common.client.v1.User user = 1;
+  SocialProof proof = 2;
+  double score = 3;
+  string proof_text = 4;
+}
+
+message GetMatchedFriendsRequest {}  // empty message
+
+message GetMatchedFriendsResponse {
+  repeated UserWithPhoneNumber users = 1;
+}
+
+message GetSuggestionsRequest {}  // empty message
+
+message GetSuggestionsResponse {
+  repeated FriendSuggestion suggestions = 1;
+}
+
+message HideSuggestionsRequest {
+  repeated .common.core.v1.UserId user_id = 1;
+}
+
+message HideSuggestionsResponse {}  // empty message
+
+message UploadRequest {
+  repeated string contacts = 1;
+}
+
+message UploadResponse {}  // empty message
+
+message UserWithPhoneNumber {
+  .common.client.v1.User user = 1;
+  string phone_number = 2;
+}
+
+service ContactsService {
+  rpc Delete(DeleteRequest) returns (DeleteResponse);
+  rpc GetMatchedFriends(GetMatchedFriendsRequest) returns (GetMatchedFriendsResponse);
+  rpc GetSuggestions(GetSuggestionsRequest) returns (GetSuggestionsResponse);
+  rpc HideSuggestions(HideSuggestionsRequest) returns (HideSuggestionsResponse);
+  rpc Upload(UploadRequest) returns (UploadResponse);
+}

@@ -1,0 +1,115 @@
+syntax = "proto3";
+
+package public.memories.v2;
+
+
+option java_package = "com.bereal.ogma.public_.memories.v2";
+import "common/core/v1.proto";
+import "google/protobuf/timestamp.proto";
+import "public/models/v2.proto";
+
+enum VisibilityFilter {
+  VISIBILITY_FILTER_UNSPECIFIED = 0;
+  VISIBILITY_FILTER_ALL = 1;
+  VISIBILITY_FILTER_PRIVATE_ONLY = 2;
+  VISIBILITY_FILTER_PUBLIC_ONLY = 3;
+}
+
+message GetMemoriesFeedRequest {
+  bytes cursor = 1;
+  .public.models.v2.KnownEntities known_entities = 2;
+  bool reload_pins = 3;
+  string user_id = 4;  // whose memories to fetch (empty = the viewer's own)
+  optional VisibilityFilter visibility_filter = 5;
+  bool pins_only = 6;
+  optional int32 limit = 7;
+  repeated .public.models.v2.Post_TypeEnum post_types = 8;
+}
+
+message GetMemoriesFeedResponse {
+  bytes cursor = 1;  // opaque : decode to feed metadata
+  .public.models.v2.Entities entities = 2;
+  repeated GetMemoriesFeedResponse_Operation operations = 3;
+}
+
+message GetMemoriesFeedResponse_Operation {
+  GetMemoriesFeedResponse_Operation_AddMemories add_memories = 1;
+  GetMemoriesFeedResponse_Operation_UpdatePins update_pins = 2;
+}
+
+message GetMemoriesFeedResponse_Operation_AddMemories {
+  repeated string post_ids = 1;
+}
+
+message GetMemoriesFeedResponse_Operation_UpdatePins {
+  repeated string post_ids = 1;
+}
+
+message GetPOVUserTimelineRequest {
+  bytes cursor = 1;
+  .public.models.v2.KnownEntities known_entities = 2;
+  string user_id = 4;
+  optional int32 limit = 7;
+}
+
+message GetPOVUserTimelineResponse {
+  bytes cursor = 1;
+  .public.models.v2.Entities entities = 2;
+  repeated GetPOVUserTimelineResponse_Operation operations = 3;
+}
+
+message GetPOVUserTimelineResponse_Operation {
+  GetPOVUserTimelineResponse_Operation_AddMemories add_memories = 1;
+}
+
+message GetPOVUserTimelineResponse_Operation_AddMemories {
+  repeated string post_ids = 1;
+}
+
+message GetTopMemoriesRequest {
+  .public.models.v2.KnownEntities known_entities = 1;
+  google.protobuf.Timestamp since = 2;
+  optional int32 max_posts = 3;
+}
+
+message GetTopMemoriesResponse {
+  .public.models.v2.Entities entities = 1;
+  repeated string post_ids = 2;
+}
+
+message GetMyMemoriesRequest {
+  .common.core.v1.Date from = 1;
+  .common.core.v1.Date to = 2;
+  GetMyMemoriesRequest_Filter filter = 3;
+  .public.models.v2.KnownEntities known_entities = 4;
+}
+
+message GetMyMemoriesRequest_Filter {
+  repeated .public.models.v2.Post_TypeEnum post_types = 1;
+  repeated .public.models.v2.Post_Format post_format = 2;
+}
+
+message GetMyMemoriesResponse {
+  .public.models.v2.Entities entities = 1;
+  repeated GetMyMemoriesResponse_Operation operations = 2;
+}
+
+message GetMyMemoriesResponse_Operation {
+  GetMyMemoriesResponse_Operation_AddMemories add_memories = 1;
+  GetMyMemoriesResponse_Operation_DeleteMemories delete_memories = 2;
+}
+
+message GetMyMemoriesResponse_Operation_AddMemories {
+  repeated string post_ids = 1;
+}
+
+message GetMyMemoriesResponse_Operation_DeleteMemories {
+  repeated string post_ids = 1;
+}
+
+service MemoriesService {
+  rpc GetMemoriesFeed(GetMemoriesFeedRequest) returns (GetMemoriesFeedResponse);
+  rpc GetTopMemories(GetTopMemoriesRequest) returns (GetTopMemoriesResponse);
+  rpc GetPOVUserTimeline(GetPOVUserTimelineRequest) returns (GetPOVUserTimelineResponse);
+  rpc GetMyMemories(GetMyMemoriesRequest) returns (GetMyMemoriesResponse);
+}

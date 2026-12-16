@@ -1,0 +1,49 @@
+syntax = "proto3";
+
+package search.frontend.v1;
+
+
+option java_package = "com.bereal.ogma.search.frontend.v1";
+import "common/client/v1.proto";
+import "common/core/v1.proto";
+
+enum SearchScope {
+  SEARCH_SCOPE_UNSPECIFIED = 0;
+  SEARCH_SCOPE_USERS = 1;
+  SEARCH_SCOPE_FRIENDS = 2;
+  SEARCH_SCOPE_FRIEND_REQUESTS = 3;
+  SEARCH_SCOPE_FOLLOWING = 4;
+  SEARCH_SCOPE_CONTACTS_BOOK = 5;
+  SEARCH_SCOPE_FRIEND_SUGGESTIONS = 6;
+}
+
+message OASearchRequest {
+  string query = 1;
+  .common.core.v1.PageCursor cursor = 2;
+  int32 limit = 3;
+}
+
+message OASearchResponse {
+  .common.client.v1.Entities entities = 1;
+  .common.core.v1.NextCursors cursor = 2;
+}
+
+message SearchUsersRequest {
+  string query = 1;
+  int32 limit = 2;
+  repeated SearchScope scopes = 3;
+}
+
+message SearchUsersResponse {
+  repeated .common.client.v1.UserWithStatus users = 1;
+  repeated .common.client.v1.UserWithStatus friends = 2;
+  repeated .common.client.v1.UserWithStatus friend_requests = 3;
+  repeated .common.client.v1.UserWithStatus following = 4;
+  repeated .common.client.v1.UserWithStatus contacts_book = 5;
+  repeated .common.client.v1.UserWithStatus friend_suggestions = 6;
+}
+
+service SearchService {
+  rpc OASearch(OASearchRequest) returns (OASearchResponse);
+  rpc SearchUsers(SearchUsersRequest) returns (SearchUsersResponse);
+}

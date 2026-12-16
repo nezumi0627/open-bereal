@@ -1,0 +1,14 @@
+node_modules/
+dist/
+.session.json
+.otp-session.json
+.firebase-custom-token.json
+*.local.json
+secrets.local.ts
+.env
+research/
+*.zip
+local/
+.venv/
+.venv-deobf/
+.DS_Store

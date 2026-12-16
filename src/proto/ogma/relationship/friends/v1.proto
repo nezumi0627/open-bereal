@@ -1,0 +1,30 @@
+syntax = "proto3";
+
+package relationship.friends.v1;
+
+
+option java_package = "com.bereal.ogma.relationship.friends.v1";
+
+message IsFriendWithRequest {
+  string user_id = 1;
+  repeated string users_ids = 2;
+}
+
+message IsFriendWithResponse {
+  bool result = 1;
+  repeated bool results = 2;
+}
+
+message AreFriendsRequest {
+  string user_id_a = 1;
+  string user_id_b = 2;
+}
+
+message AreFriendsResponse {
+  bool are_friends = 1;
+}
+
+service FriendsService {
+  rpc AreFriends(AreFriendsRequest) returns (AreFriendsResponse);
+  rpc IsFriendWith(IsFriendWithRequest) returns (IsFriendWithResponse);
+}

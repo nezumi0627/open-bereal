@@ -1,0 +1,105 @@
+syntax = "proto3";
+
+package realtime.core.v1;
+
+
+option java_package = "com.bereal.ogma.realtime.core.v1";
+import "common/core/v1.proto";
+
+enum DataType {
+  DATA_TYPE_UNSPECIFIED = 0;
+  DATA_TYPE_CHAT_ENVELOPE = 1;
+  DATA_TYPE_METRICS = 2;
+  DATA_TYPE_GAME_STATE_UPDATE = 3;
+  DATA_TYPE_UNLOCKABLE_UPDATE = 4;
+  DATA_TYPE_POST_UPDATE = 5;
+  DATA_TYPE_SUBSCRIBE = 6;
+  DATA_TYPE_UNSUBSCRIBE = 7;
+  DATA_TYPE_CHAT_EVENT_TYPE_CONFIG = 8;
+  DATA_TYPE_CHAT_I_AM_TYPING = 9;
+  DATA_TYPE_CHAT_USER_IS_TYPING = 10;
+  DATA_TYPE_CHAT_USER_IS_IN_CONVERSATION = 11;
+  DATA_TYPE_SUBSCRIBE_ON_TYPING_IN_CONVERSATION = 12;
+}
+
+message ChatConfigPayload {
+  uint32 typing_throttle_ms = 1;
+  uint32 typing_timeout_ms = 2;
+  uint32 conversation_presence_heartbeat_ms = 3;
+}
+
+message ChatIAmTypingPayload {
+  .common.core.v1.Id conversation_id = 1;
+}
+
+message ChatUserIsInConversationPayload {
+  .common.core.v1.Id conversation_id = 1;
+}
+
+message ChatUserIsTypingPayload {
+  .common.core.v1.Id conversation_id = 1;
+  .common.core.v1.UserId user_id = 2;
+}
+
+message PostSubscribeOp {
+  .common.core.v1.Id post_id = 1;
+}
+
+message SendRequest {
+  repeated .common.core.v1.UserId recipients = 1;
+  DataType data_type = 2;
+  bytes contents = 3;
+  repeated .common.core.v1.Id topics = 4;
+}
+
+message SendResponse {
+  bool delivered = 1;
+}
+
+message ServiceDestinationOrOrigin {
+  string service_name = 1;
+}
+
+message StreamRequest {
+  oneof destination {
+    UserDestinationOrOrigin user = 1;
+    ServiceDestinationOrOrigin service = 2;
+  }
+  DataType type = 3;
+  bytes contents = 4;
+}
+
+message StreamResponse {
+  oneof origin {
+    UserDestinationOrOrigin user = 1;
+    ServiceDestinationOrOrigin service = 2;
+  }
+  DataType type = 3;
+  bytes contents = 4;
+}
+
+message SubscribeOnTypingInConversationPayload {
+  repeated .common.core.v1.Id conversation_ids = 1;
+}
+
+message SubscribeOperation {
+  oneof op {
+    PostSubscribeOp post = 1;
+  }
+}
+
+message UnsubscribeOperation {
+  repeated .common.core.v1.Id ids = 1;
+}
+
+message UserDestinationOrOrigin {
+  .common.core.v1.UserId user_id = 1;
+}
+
+service RealTimeRouterService {
+  rpc Send(SendRequest) returns (SendResponse);
+}
+
+service RealTimeStreamService {
+  rpc Stream(stream StreamRequest) returns (stream StreamResponse);
+}

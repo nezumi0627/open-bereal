@@ -1,0 +1,25 @@
+syntax = "proto3";
+
+package relationship.tag.v1;
+
+
+option java_package = "com.bereal.ogma.relationship.tag.v1";
+import "common/core/v1.proto";
+
+message GetTaggedPostIdsRequest {
+  .common.core.v1.UserId user_id = 1;
+  int32 num_post_ids = 2;
+}
+
+message GetTaggedPostIdsResponse {
+  repeated TaggedPost tagged_post = 1;
+}
+
+message TaggedPost {
+  .common.core.v1.Id post_id = 1;
+  .common.core.v1.UserId source_user_id = 2;
+}
+
+service TagService {
+  rpc GetTaggedPostIds(GetTaggedPostIdsRequest) returns (GetTaggedPostIdsResponse);
+}

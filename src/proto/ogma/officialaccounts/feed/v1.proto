@@ -1,0 +1,173 @@
+syntax = "proto3";
+
+package officialaccounts.feed.v1;
+
+
+option java_package = "com.bereal.ogma.officialaccounts.feed.v1";
+import "common/client/v1.proto";
+import "common/core/v1.proto";
+
+message GetEngagementMetricsRequest {}  // empty message
+
+message GetEngagementMetricsResponse {
+  int64 engagement_score = 1;
+  int64 trailing_engagement_score = 2;
+  int64 follower_growth = 3;
+}
+
+message GetOAPostRequest {
+  .common.core.v1.Id post_id = 1;
+}
+
+message GetOAPostResponse {
+  .common.client.v1.Post post = 1;
+  repeated .common.client.v1.User users = 2;
+  .common.client.v1.Moment moment = 3;
+}
+
+message GetOAProfileViewRequest {
+  .common.core.v1.UserId oa_user_id = 1;
+  .common.core.v1.Cursor event_cursor = 2;
+  .common.core.v1.Cursor post_cursor = 3;
+  .common.core.v1.Cursor reaction_cursor = 4;
+}
+
+message GetOAProfileViewResponse {
+  .common.client.v1.UserProfile oa_profile = 1;
+  bool notifications_enabled = 2;
+  .common.client.v1.Entities entities = 3;
+  repeated .common.client.v1.FeedOperation event_ops = 4;
+  .common.core.v1.NextCursors event_cursors = 5;
+  repeated .common.client.v1.FeedOperation post_ops = 6;
+  .common.core.v1.NextCursors post_cursors = 7;
+  repeated .common.client.v1.FeedOperation reaction_ops = 8;
+  .common.core.v1.NextCursors reaction_cursors = 9;
+}
+
+message GetPostMetricsRequest {
+  .common.core.v1.Id post_id = 1;
+}
+
+message GetPostMetricsResponse {
+  .common.core.v1.Id post_id = 1;
+  int32 comment_count = 2;
+  int32 realmoji_count = 3;
+  int32 pending_comment_count = 4;
+  int32 approved_comment_count = 5;
+  int32 share_count = 6;
+  int32 screenshot_count = 7;
+}
+
+message GetActivityFeedRequest {
+  .common.core.v1.PageCursor cursor = 1;
+}
+
+message GetActivityFeedResponse {
+  .common.core.v1.NextCursors cursors = 1;
+  repeated .common.client.v1.Post posts = 2;
+  repeated .common.client.v1.User users = 3;
+  repeated .common.client.v1.Moment current_moments = 4;
+  repeated .common.client.v1.Moment moments = 5;
+}
+
+message GetFanFeedRequest {
+  .common.core.v1.Cursor cursor = 1;
+  uint64 page_size = 2;
+}
+
+message GetFanFeedResponse {
+  repeated .common.client.v1.FeedOperation operations = 1;
+  .common.core.v1.NextCursors cursor = 2;
+  .common.client.v1.Entities entities = 3;
+}
+
+message GetMentionsFeedRequest {
+  .common.core.v1.PageCursor cursor = 1;
+}
+
+message GetMentionsFeedResponse {
+  .common.core.v1.NextCursors cursors = 1;
+  repeated .common.client.v1.Post posts = 2;
+  repeated .common.client.v1.User users = 3;
+  repeated .common.client.v1.Moment current_moments = 4;
+  repeated .common.client.v1.Moment moments = 5;
+}
+
+message GetOAActivityFeedRequest {
+  .common.core.v1.UserId user_id = 1;
+}
+
+message GetOAActivityFeedResponse {
+  repeated .common.client.v1.Post posts = 1;
+  repeated .common.client.v1.Moment current_moments = 4;
+  repeated .common.client.v1.Moment moments = 5;
+}
+
+message GetOAFanFeedRequest {
+  .common.core.v1.PageCursor cursor = 1;
+  int32 limit = 2;
+}
+
+message GetOAFanFeedResponse {
+  .common.core.v1.NextCursors cursors = 1;
+  repeated .common.client.v1.Post posts = 2;
+  repeated .common.client.v1.User users = 3;
+  repeated .common.client.v1.Moment current_moments = 4;
+  repeated .common.client.v1.Moment moments = 5;
+}
+
+message GetOAProfileFeedRequest {
+  .common.core.v1.PageCursor cursor = 1;
+  int32 limit = 2;
+  .common.core.v1.UserId profile_user_id = 3;
+}
+
+message GetOAProfileFeedResponse {
+  .common.core.v1.NextCursors cursors = 1;
+  repeated .common.client.v1.Post posts = 2;
+  repeated .common.client.v1.User users = 3;
+  repeated .common.client.v1.Moment current_moments = 4;
+  repeated .common.client.v1.Moment moments = 5;
+  .common.client.v1.UserProfile user_profile = 6;
+  bool notifications_enabled = 7;
+}
+
+message GetOARecommendationsFeedRequest {}  // empty message
+
+message GetOARecommendationsFeedResponse {
+  repeated GetOARecommendationsFeedResponse_Recommendation recommendations = 1;
+}
+
+message GetOARecommendationsFeedResponse_Recommendation {
+  .common.client.v1.User user = 1;
+  repeated .common.client.v1.Post recommended_posts = 2;
+}
+
+message GetRankedMentionsFeedRequest {
+  .common.core.v1.Cursor cursor = 1;
+  uint64 page_size = 2;
+}
+
+message GetRankedMentionsFeedResponse {
+  repeated .common.client.v1.FeedOperation operations = 1;
+  .common.core.v1.NextCursors cursor = 2;
+  .common.client.v1.Entities entities = 3;
+}
+
+service FeedService {
+  rpc GetActivityFeed(GetActivityFeedRequest) returns (GetActivityFeedResponse);
+  rpc GetEngagementMetrics(GetEngagementMetricsRequest) returns (GetEngagementMetricsResponse);
+  rpc GetFanFeed(GetFanFeedRequest) returns (GetFanFeedResponse);
+  rpc GetMentionsFeed(GetMentionsFeedRequest) returns (GetMentionsFeedResponse);
+  rpc GetOAActivityFeed(GetOAActivityFeedRequest) returns (GetOAActivityFeedResponse);
+  rpc GetOAFanFeed(GetOAFanFeedRequest) returns (GetOAFanFeedResponse);
+  rpc GetOAPost(GetOAPostRequest) returns (GetOAPostResponse);
+  rpc GetOAProfileFeed(GetOAProfileFeedRequest) returns (GetOAProfileFeedResponse);
+  rpc GetOARecommendationsFeed(GetOARecommendationsFeedRequest) returns (GetOARecommendationsFeedResponse);
+  rpc GetPostMetrics(GetPostMetricsRequest) returns (GetPostMetricsResponse);
+  rpc GetRankedMentionsFeed(GetRankedMentionsFeedRequest) returns (GetRankedMentionsFeedResponse);
+}
+
+service ViewService {
+  rpc GetOAProfileView(GetOAProfileViewRequest) returns (GetOAProfileViewResponse);
+}

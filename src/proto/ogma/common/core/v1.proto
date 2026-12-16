@@ -1,0 +1,158 @@
+syntax = "proto3";
+
+package common.core.v1;
+
+
+option java_package = "com.bereal.ogma.common.core.v1";
+
+enum Emoji_TypeEnum {
+  TYPE_UNSPECIFIED = 0;
+  TYPE_UP = 1;
+  TYPE_HAPPY = 2;
+  TYPE_SURPRISED = 3;
+  TYPE_NEUTRAL = 4;
+  TYPE_LAUGHING = 5;
+  TYPE_GHOST = 6;
+  TYPE_CONFOUNDED = 7;
+  TYPE_HEART_EYES = 8;
+  TYPE_INSTANT = 9;
+  TYPE_CRYING = 10;
+  TYPE_EYEROLL = 11;
+  TYPE_PLEADING = 12;
+  TYPE_KISS = 13;
+  TYPE_PRAY = 14;
+  TYPE_LOOKING = 15;
+  TYPE_SMILING_FACE_WITH_HORNS = 16;
+  TYPE_CLOWN_FACE = 17;
+  TYPE_SMILING_FACE_WITH_SUNGLASSES = 18;
+  TYPE_WOOZY_FACE = 19;
+  TYPE_SKULL = 20;
+  TYPE_FIRE = 21;
+  TYPE_SMILING_FACE_WITH_HALO = 22;
+  TYPE_LOVE_YOU_GESTURE = 23;
+  TYPE_HAND_WITH_INDEX_FINGER_AND_THUMB_CROSSED = 24;
+  TYPE_HOT_FACE = 25;
+}
+
+enum MediaType {
+  MEDIA_TYPE_UNSPECIFIED = 0;
+  MEDIA_TYPE_IMAGE = 1;
+  MEDIA_TYPE_VIDEO = 2;
+}
+
+enum Music_AudioType {
+  AUDIO_TYPE_UNSPECIFIED = 0;
+  AUDIO_TYPE_PODCAST = 1;
+  AUDIO_TYPE_TRACK = 2;
+}
+
+enum Music_Provider {
+  PROVIDER_UNSPECIFIED = 0;
+  PROVIDER_SPOTIFY = 1;
+  PROVIDER_APPLE = 2;
+  PROVIDER_AMAZON = 3;
+}
+
+enum Music_Visibility {
+  VISIBILITY_UNSPECIFIED = 0;
+  VISIBILITY_PUBLIC = 1;
+  VISIBILITY_PRIVATE = 2;
+}
+
+enum Region {
+  REGION_UNSPECIFIED = 0;
+  REGION_US_CENTRAL = 1;
+  REGION_EUROPE_WEST = 2;
+  REGION_ASIA_WEST = 3;
+  REGION_ASIA_EAST = 4;
+  REGION_DEV1 = 5;
+}
+
+message Address {
+  string line1 = 1;
+  string line2 = 2;
+  string city = 3;
+  string region = 4;
+  string postal_code = 5;
+  string country = 6;
+  string attention_to = 7;
+}
+
+message Cursor {
+  bytes opaque = 1;
+}
+
+message Date {
+  int32 year = 1;
+  int32 month = 2;
+  int32 day = 3;
+}
+
+message Emoji {
+  string emoji = 1;
+  Emoji_TypeEnum type = 2;
+}
+
+message GeoFence {
+  string geojson_feature_collection = 1;
+}
+
+message GeoPoint {
+  float lat = 1;
+  float lon = 2;
+  optional uint32 precision = 3;
+}
+
+message Id {
+  string id = 1;
+}
+
+message MediaReference {
+  string id = 1;
+  string url = 2;
+  string signature = 3;
+}
+
+message Music {
+  string isrc = 1;
+  string track = 2;
+  string artist = 3;
+  string artwork = 4;
+  string preview = 5;
+  string open_url = 6;
+  Music_Visibility visibility = 7;
+  Music_Provider provider = 8;
+  string provider_id = 9;
+  Music_AudioType audio_type = 10;
+}
+
+message NextCursors {
+  Cursor top = 1;
+  Cursor bottom = 2;
+}
+
+message PageCursor {
+  oneof cursor {
+    Cursor above = 1;
+    Cursor below = 2;
+  }
+}
+
+message ResolvedMedia {
+  string url = 1;
+  uint32 width = 2;
+  uint32 height = 3;
+  MediaType type = 4;
+}
+
+message UnresolvedMedia {
+  string bucket = 1;
+  string path = 2;
+  uint32 width = 3;
+  uint32 height = 4;
+  MediaType type = 5;
+}
+
+message UserId {
+  string id = 1;
+}
